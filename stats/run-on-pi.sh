@@ -4,8 +4,9 @@
 #
 #   1. git pull --rebase on $BRANCH (default main) in $REPO (default ~/cv-site)
 #   2. node stats/collect.mjs  (sources that fail give null; nothing is invented)
-#   3. commit docs/data/live.json + docs/index.html + docs/data/checks.json only if a value or
-#      status changed, or the last data commit is older than 24 h; then push
+#   3. commit docs/data/live.json + docs/index.html + docs/data/checks.json only if a value,
+#      status or displayed uptime changed (stats/changed.mjs), or the last data commit is older
+#      than 24 h; then push
 # New check rows alone never force a commit: checks.json stays modified in the clone between
 # runs (pull uses --autostash) and goes into the next data commit.
 # Exits non-zero on any failure; live.json and index.html are restored so nothing partial is

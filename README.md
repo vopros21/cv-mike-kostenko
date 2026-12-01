@@ -21,9 +21,9 @@ The build also regenerates the homepage's Writing section (latest three posts) a
 
 ## Live figures ("Right now" on the homepage)
 
-`stats/collect.mjs` writes `docs/data/live.json`, then bakes the figures into `docs/index.html`: the sentences between `<!-- live:start -->` and `<!-- live:end -->`, and the status words in the "Systems I run" table. A metric is shown only if it is `"public": true`, has a numeric `value`, and the value reaches its optional `minPublic` threshold; `null` is never displayed. With nothing publishable, the static sentence with no numbers is written instead. The output depends only on the data, so re-running on the same JSON gives no diff.
+`stats/collect.mjs` writes `docs/data/live.json`, then bakes the figures into `docs/index.html`: the sentences between `<!-- live:start -->` and `<!-- live:end -->`, and the status cells in the "Systems I run" table. A metric is shown only if it is `"public": true`, has a numeric `value`, and the value reaches its optional `minPublic` threshold; `null` is never displayed. With nothing publishable, the static sentence with no numbers is written instead. The output depends only on the data, so re-running on the same JSON gives no diff.
 
-`docs/scripts/live.js` does only what depends on the visitor's clock: "updated X ago", and the stale styling once `generatedAt` is older than 48 hours (grey figures, "figures as of <date>", amber dot, "Data stale since <date>" for old system checks). There is no animation.
+`docs/scripts/live.js` does only what depends on the visitor's clock: "updated X ago", and the stale styling once `generatedAt` is older than 48 hours (grey figures, "figures as of <date>", amber dot, and "Data stale since <date>" in amber for system checks that old; that is the only amber a status cell gets). There is no animation.
 
 ```sh
 node stats/collect.mjs --dry-run     # run the sources, print the JSON, write nothing
@@ -32,7 +32,10 @@ node stats/collect.mjs --from x.json --out /tmp/site/data/live.json --html /tmp/
                                      # render existing data into a copy of the site (no sources run)
 node stats/collect.mjs --check-cf    # verify the Cloudflare query against the live GraphQL schema
 node stats/collect.mjs --dry-run --now 2026-12-20T09:00:00Z
-                                     # testing: place the PNCT 30-day window as of that date
+                                     # testing: run as of that date (PNCT window, check row, uptime windows)
+node stats/collect.mjs --from x.json --checks h.json --now 2026-12-20T09:00:00Z --out /tmp/site/data/live.json --html /tmp/site/index.html
+                                     # testing: recompute each system's uptime from h.json as of --now
+                                     # (default: x.json's generatedAt), then render; h.json is not modified
 ```
 
 Node 18+ (the Pi has Debian's Node 20), no npm dependencies. A source that fails logs the error and gives `null`; the run still succeeds.
@@ -50,8 +53,8 @@ Node 18+ (the Pi has Debian's Node 20), no npm dependencies. A source that fails
 
 - **People Prazo is reminding**: users who finished onboarding (Prazo only creates the user row then; `/delete` removes it), have at least one obligation that produces reminders (a car, a property, landlord, or IRS reminders on), and whose most recent delivery attempt is not a permanent Telegram failure (blocked the bot, account deactivated, chat not found). The view lives in Prazo's repo (`V5__public_stats_view.sql`) and returns counts only; the role setup is in Prazo's `ops/cv-stats/`.
 - **PNCT visitors**: Cloudflare's "visits" (the figure Web Analytics shows as Visits) over the last 30 full days in Europe/Lisbon, today excluded, counting only the production host (Pages preview hosts share the site tag). Web Analytics data starts on 16 Nov 2026 (`PNCT_DATA_SINCE`), so the value stays `null` until the whole window lies after it: the first figure comes on 16 Dec 2026. A window with no recorded data gives `null`, not 0.
-- **Uptime**: every run appends one row to `docs/data/checks.json`, `{"at": …, "prazo": true|false|null, "pnct": true|false|null}` (passed, failed, not checked), one row per line, and drops rows older than 35 days. `uptime_30d` is passed checks ÷ all checks (both systems) over the last 30 days, rounded down to 0.1 % so a single failure never shows as 100 %. It stays `null` until the history covers 30 days.
-- **Statuses**: `prazo` is Running if `systemctl is-active prazo.service` succeeds, otherwise Degraded; `pnct` is Running if `https://pnct.singledev.eu/` answers 200 within 10 s, otherwise Degraded; `parking` and `hubithab` aren't checked: parking shows the static text "Internal, in use daily" (the Pi can't reach it), hubithab "In development".
+- **Uptime**: every run appends one row to `docs/data/checks.json`, `{"at": …, "prazo": true|false|null, "pnct": true|false|null}` (passed, failed, not checked), one row per line, and drops rows older than 35 days. `uptime_30d` is passed checks ÷ all checks (both systems) over the last 30 days, rounded down to 0.1 % so a single failure never shows as 100 %. It stays `null` until the history covers 30 days. Each checked system (`prazo`, `pnct`) also gets its own figure with the same rule, stored on its entry in `systems` as `"uptime": {"pct": 99.4, "days": 30}` (`days`: whole days of the 30-day window its history covers, counted from the first row in which it was checked) or `null` (no results). Both come from one helper, `stats/uptime.mjs`; `null` rows (not checked) count for neither.
+- **Statuses**: the check behind each row: `prazo` passes if `systemctl is-active prazo.service` succeeds, `pnct` if `https://pnct.singledev.eu/` answers 200 within 10 s. `live.json` keeps the last result as `status` (`running` / `degraded`, for my own use). The table shows the system's uptime instead: "99.4% uptime, last 30 days" once its history covers 30 days, "… last N days" from 7 days on, and with less than a week (or no data) "Running" if the last check passed, otherwise the neutral "Live". A failed check never adds a warning, a colour or a date; it only lowers the figure. `parking` and `hubithab` aren't checked: parking shows the static text "Internal, in use daily" (the Pi can't reach it), hubithab "In development".
 - Singular forms ("1 person", "1 visitor") come from each metric's `sentenceOne`.
 
 ### On the Raspberry Pi (`prazo-pi`)
@@ -63,7 +66,7 @@ What runs where:
 | Dedicated clone | `~/cv-site` (remote `git@github-cv-site:vopros21/cv-mike-kostenko.git`) |
 | Deploy key | `~/.ssh/cv-site-deploy`, used through the `github-cv-site` host alias in `~/.ssh/config`; write access to this repository only |
 | Secrets | `~/.config/singledev-stats/env` (chmod 600): `CF_API_TOKEN`, `CF_ACCOUNT_TAG`, `CF_SITE_TAG` |
-| Runner | `stats/run-on-pi.sh`: pull --rebase --autostash on `main`, collect, commit `docs/data/live.json` + `docs/index.html` + `docs/data/checks.json` only if a value or status changed or the last data commit is over 24 h old, push. Commit message `data: refresh live figures`. New check rows alone don't trigger a commit; `checks.json` stays modified in `~/cv-site` until the next data commit. Exits non-zero on failure and restores `live.json`/`index.html`, so a failed run commits nothing (and adds no check row) |
+| Runner | `stats/run-on-pi.sh`: pull --rebase --autostash on `main`, collect, commit `docs/data/live.json` + `docs/index.html` + `docs/data/checks.json` only if a value, a status or a displayed uptime changed (`stats/changed.mjs`: uptime as shown, to 0.1 % and whole days, so movement the page doesn't show is ignored) or the last data commit is over 24 h old, push. Commit message `data: refresh live figures`. New check rows alone don't trigger a commit; `checks.json` stays modified in `~/cv-site` until the next data commit. Exits non-zero on failure and restores `live.json`/`index.html`, so a failed run commits nothing (and adds no check row) |
 | Schedule | systemd user units from `stats/systemd/`, installed in `~/.config/systemd/user/`; every 6 h, `Persistent=true`; logs: `journalctl --user -u singledev-stats` |
 | Database access | role `cv_stats` (read-only, `SELECT` on `public_stats` only), peer-mapped from the OS user `mike` in `pg_hba.conf`/`pg_ident.conf` |
 

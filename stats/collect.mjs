@@ -8,7 +8,9 @@
 //   node stats/collect.mjs --from y.json   # skip the sources, render an existing live.json
 //   node stats/collect.mjs --check-cf      # verify the Cloudflare query against the live schema
 //   node stats/collect.mjs --checks z.json # keep the check history elsewhere (default docs/data/checks.json)
-//   node stats/collect.mjs --dry-run --now 2026-12-20T09:00:00Z   # testing: PNCT window as of that date
+//   node stats/collect.mjs --dry-run --now 2026-12-20T09:00:00Z   # testing: run as of that date
+//   node stats/collect.mjs --from y.json --checks z.json --now <ISO>  # testing: recompute the
+//                                          # per-system uptime from z.json as of --now (default: generatedAt)
 //
 // Environment (see README, "Live figures"): CF_API_TOKEN, CF_ACCOUNT_TAG, CF_SITE_TAG for PNCT;
 // Prazo is read with psql as the role cv_stats over the local socket (PRAZO_DB_ROLE, PRAZO_DB,
@@ -18,14 +20,15 @@
 //   - the <!-- live:start --> ... <!-- live:end --> region: the "Right now" sentences (metrics that
 //     are public, have a value, and reach their optional minPublic threshold) or the static
 //     fallback sentence when there are none;
-//   - the status words in each <tr data-system="..."> of the "Systems I run" table.
+//   - the status cell in each <tr data-system="...">: per-system uptime from the check history
+//     ("99.4% uptime, last 30 days"), or a plain word while there is under a week of history.
 // Output depends only on the data, so re-rendering the same JSON gives no diff.
 // docs/scripts/live.js then turns the baked timestamp into "updated X ago" and applies the
 // stale styling after 48 h.
 //
 // Each run also appends this run's health checks to docs/data/checks.json ({at, prazo, pnct}:
 // true = passed, false = failed, null = not checked), keeps the last 35 days, and computes
-// uptime_30d from it.
+// uptime_30d and each checked system's uptime from it (stats/uptime.mjs).
 //
 // Node 18+ (global fetch), no dependencies. Meant to run from cron on the Raspberry Pi,
 // followed by a commit and push of docs/data/live.json (see README, "Live figures").
@@ -41,19 +44,22 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { DAY_MS, UPTIME_DAYS, uptimeOf, systemUptime, shownUptime } from './uptime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_OUT = path.join(here, '..', 'docs', 'data', 'live.json');
 const DEFAULT_HTML = path.join(here, '..', 'docs', 'index.html');
 const DEFAULT_CHECKS = path.join(here, '..', 'docs', 'data', 'checks.json');
-const DAY_MS = 24 * 60 * 60 * 1000;
 const CHECKS_KEEP_DAYS = 35;
-const UPTIME_DAYS = 30;
 const SOURCE_TIMEOUT_MS = 15_000;
-// "Now" for placing the PNCT window. --now <ISO> overrides it, for testing only.
+// "Now" for the run: the PNCT window, the check row and the uptime windows. --now <ISO>
+// overrides it, for testing only.
 const nowArg = process.argv.indexOf('--now');
-const NOW = nowArg >= 0 ? new Date(process.argv[nowArg + 1]) : new Date();
+const NOW_GIVEN = nowArg >= 0;
+const NOW = NOW_GIVEN ? new Date(process.argv[nowArg + 1]) : new Date();
 if (Number.isNaN(NOW.getTime())) throw new Error('--now needs an ISO date, e.g. 2026-12-01T09:00:00Z');
+/** Time of a check: the real time, or --now when testing. */
+const checkTime = () => (NOW_GIVEN ? NOW : new Date()).toISOString();
 
 // ---------- helpers ----------
 
@@ -161,15 +167,8 @@ async function uptime30d({ now, checks }) {
   // Share of passed health checks (prazo and pnct, every run) over the last 30 days, from
   // docs/data/checks.json. Null until the history covers 30 days. Rounded down to 0.1 %, so a
   // single failure never shows as 100 %.
-  const from = now.getTime() - UPTIME_DAYS * DAY_MS;
-  const oldest = checks.length ? Date.parse(checks[0].at) : NaN;
-  if (!(oldest <= from)) return { value: null };
-  const results = checks.filter(c => Date.parse(c.at) >= from)
-    .flatMap(c => CHECKED_SYSTEMS.map(id => c[id]))
-    .filter(r => typeof r === 'boolean');
-  if (!results.length) return { value: null };
-  const passed = results.filter(Boolean).length;
-  return { value: Math.floor((passed / results.length) * 1000) / 10 };
+  const u = uptimeOf(checks, CHECKED_SYSTEMS, now);
+  return { value: u && u.days === UPTIME_DAYS ? u.pct : null };
 }
 
 async function parkingActiveUsers() {
@@ -260,11 +259,16 @@ async function readChecks(file) {
   return rows.filter(r => r && validTime(r.at)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
+/** Puts each checked system's uptime ({pct, days} or null) on its entry, from `checks` as of `now`. */
+function addUptime(systems, checks, now) {
+  for (const s of systems) if (CHECKED_SYSTEMS.includes(s.id)) s.uptime = systemUptime(checks, s.id, now);
+}
+
 /** One row per line, so each run adds a one-line diff. */
 const checksJson = rows => `{\n  "checks": [\n${rows.map(r => `    ${JSON.stringify(r)}`).join(',\n')}${rows.length ? '\n' : ''}  ]\n}\n`;
 
 async function collect(history) {
-  const nowDate = new Date();
+  const nowDate = NOW;
   const now = nowDate.toISOString();
 
   // Health checks first: this run's results count towards uptime_30d.
@@ -272,7 +276,7 @@ async function collect(history) {
     if (s.unchecked || !HEALTH[s.id]) return { id: s.id, status: s.status, checkedAt: null };
     const status = await runSource(`health:${s.id}`, HEALTH[s.id]);
     return status
-      ? { id: s.id, status, checkedAt: new Date().toISOString() }
+      ? { id: s.id, status, checkedAt: checkTime() }
       : { id: s.id, status: s.status, checkedAt: null };
   }));
   const row = { at: now };
@@ -282,6 +286,7 @@ async function collect(history) {
   }
   const keepFrom = nowDate.getTime() - CHECKS_KEEP_DAYS * DAY_MS;
   const checks = [...history.filter(c => Date.parse(c.at) >= keepFrom), row];
+  addUptime(systems, checks, nowDate);
 
   const metrics = await Promise.all(METRICS.map(async m => {
     const r = await runSource(m.id, () => m.source({ now: nowDate, checks }));
@@ -347,14 +352,15 @@ async function checkCloudflare() {
 const LIVE_START = '<!-- live:start (generated by stats/collect.mjs) -->';
 const LIVE_END = '<!-- live:end -->';
 const FALLBACK = '<span class="label">Right now:</span> Prazo is sending Telegram reminders about Portuguese deadlines from a Raspberry Pi, and the PNCT map is online at <a href="https://pnct.singledev.eu">pnct.singledev.eu</a>.';
-const STATUS_WORDS = { running: 'Running', development: 'In development', degraded: 'Degraded at the last check',
+// Words for the status cell when no uptime figure is shown. A failed last check reads "Live":
+// a single failure never puts a warning on the page (the uptime figure carries it instead).
+const STATUS_WORDS = { running: 'Running', development: 'In development', degraded: 'Live',
   internal: 'Internal, in use daily' };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const validTime = iso => typeof iso === 'string' && !Number.isNaN(Date.parse(iso));
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
-const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const stampFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
 
 const publishable = m => m && m.public === true && isNumber(m.value)
@@ -384,13 +390,15 @@ function liveBlock(data) {
     + `${ind}<p class="now-meta" id="now-meta"><span class="dot" aria-hidden="true"></span><span>updated <time datetime="${at}">${stampFormat.format(new Date(data.generatedAt))} UTC</time></span></p>\n`;
 }
 
+/** The status cell: uptime once there is a week of history, else the status word. Never amber
+ * (only docs/scripts/live.js adds is-warn, for data older than 48 h, via data-checked-at). */
 function statusSpan(s) {
   const fallback = SYSTEMS.find(x => x.id === s.id)?.status;
   const status = STATUS_WORDS[s.status] ? s.status : fallback;
-  if (!validTime(s.checkedAt)) return `<span class="status">${STATUS_WORDS[status]}</span>`;
-  const day = dayFormat.format(new Date(s.checkedAt));
-  const words = status === 'degraded' ? `${STATUS_WORDS.degraded}, ${day}` : STATUS_WORDS[status];
-  return `<span class="status${status === 'degraded' ? ' is-warn' : ''}" data-checked-at="${esc(s.checkedAt)}">${words}</span>`;
+  const shown = CHECKED_SYSTEMS.includes(s.id) ? shownUptime(s.uptime) : null;
+  const words = shown ? `${numberFormat.format(shown.pct)}% uptime, last ${shown.days} days` : STATUS_WORDS[status];
+  const checked = validTime(s.checkedAt) ? ` data-checked-at="${esc(s.checkedAt)}"` : '';
+  return `<span class="status"${checked}>${words}</span>`;
 }
 
 function bake(html, data) {
@@ -422,9 +430,16 @@ async function main() {
 
   if (args.includes('--check-cf')) { await checkCloudflare(); return; }
 
-  // --from only re-renders existing data: no sources, no checks, checks.json untouched.
+  // --from only re-renders existing data: no sources, no checks, checks.json untouched. With an
+  // explicit --checks it also recomputes each system's uptime from that file (for testing), as of
+  // --now or else generatedAt, never the wall clock.
   const result = from ? { data: JSON.parse(await readFile(from, 'utf8')), checks: null }
     : await collect(await readChecks(checksFile));
+  if (from && opt('--checks')) {
+    const asOf = NOW_GIVEN ? NOW : validTime(result.data.generatedAt) ? new Date(result.data.generatedAt) : null;
+    if (!asOf) throw new Error('--from with --checks needs --now or a generatedAt in the data');
+    addUptime(result.data.systems ?? [], await readChecks(checksFile), asOf);
+  }
   const { data, checks } = result;
   const json = JSON.stringify(data, null, 2) + '\n';
   if (dryRun) {
