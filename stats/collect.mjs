@@ -26,7 +26,7 @@
 // docs/scripts/live.js then turns the baked timestamp into "updated X ago" and applies the
 // stale styling after 48 h.
 //
-// Each run also appends this run's health checks to docs/data/checks.json ({at, prazo, pnct}:
+// Each run also appends this run's health checks to docs/data/checks.json ({at, prazo, pnct, statsnap}:
 // true = passed, false = failed, null = not checked), keeps the last 35 days, and computes
 // uptime_30d and each checked system's uptime from it (stats/uptime.mjs).
 //
@@ -164,7 +164,7 @@ async function pnctVisitors30d() {
 }
 
 async function uptime30d({ now, checks }) {
-  // Share of passed health checks (prazo and pnct, every run) over the last 30 days, from
+  // Share of passed health checks (every checked system, every run) over the last 30 days, from
   // docs/data/checks.json. Null until the history covers 30 days. Rounded down to 0.1 %, so a
   // single failure never shows as 100 %.
   const u = uptimeOf(checks, CHECKED_SYSTEMS, now);
@@ -185,6 +185,16 @@ async function parkingBookingsWeek() {
 // ---------- health checks: one per system ----------
 // Each returns 'running' | 'degraded' | null (null = not checked; the site keeps its static text).
 
+/** Running if the URL answers 200 within 10 s. */
+async function siteStatus(url) {
+  try {
+    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10_000) });
+    return res.status === 200 ? 'running' : 'degraded';
+  } catch {
+    return 'degraded';
+  }
+}
+
 const HEALTH = {
   /** Running if the Prazo systemd unit on this machine is active. */
   async prazo() {
@@ -197,14 +207,9 @@ const HEALTH = {
     }
   },
   /** Running if https://pnct.singledev.eu answers 200 within 10 s. */
-  async pnct() {
-    try {
-      const res = await fetch('https://pnct.singledev.eu/', { redirect: 'follow', signal: AbortSignal.timeout(10_000) });
-      return res.status === 200 ? 'running' : 'degraded';
-    } catch {
-      return 'degraded';
-    }
-  },
+  pnct: () => siteStatus('https://pnct.singledev.eu/'),
+  /** Running if https://stats.singledev.eu answers 200 within 10 s. */
+  statsnap: () => siteStatus('https://stats.singledev.eu/'),
 };
 
 // ---------- registry ----------
@@ -231,6 +236,7 @@ const METRICS = [
 const SYSTEMS = [
   { id: 'prazo', status: 'running' },
   { id: 'pnct', status: 'running' },
+  { id: 'statsnap', status: 'running' },
   { id: 'parking', status: 'internal', unchecked: true },
   { id: 'hubithab', status: 'development', unchecked: true },
 ];
