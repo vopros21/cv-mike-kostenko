@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stat snapshot — Mike Kostenko</title>
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../#systems" aria-current="true">Systems</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Systems I run</a></p>
+            <h1>Stat snapshot</h1>
+            <p class="sub">Silent revisions in official statistics</p>
+            <p class="meta">Data archive, 2026 to present. <a href="https://stats.singledev.eu" rel="noopener">stats.singledev.eu</a>, <a href="https://github.com/singledev-eu/stat-snapshot-data" rel="noopener">data and history</a></p>
+        </header>
+        <div class="body">
+            <h2>Overview</h2>
+            <p>Official statistics get revised after publication, sometimes quietly. Stat snapshot fetches series from Eurostat, INE (Statistics Portugal) and Banco de Portugal every day, keeps every version of every value since November 2026, and lists what changed. The idea came from an ex-auditor who kept copies of indicators because the online sources kept changing them. It tracks 19 series (December 2026): prices, unemployment, GDP, government deficit and debt, house prices, housing loan rates and population figures, some by municipality or region.</p>
+
+            <h2>Tech stack</h2>
+            <p>Python, psycopg, PostgreSQL, pytest. Runs on a Raspberry Pi as a systemd timer and one-shot service; the public site is static pages on GitHub Pages.</p>
+
+            <h2>Architecture</h2>
+            <p>A nightly run stores the raw response when it changes and adds a new row only when a value or its status flag changes, so any past state can be rebuilt. Each change is sorted into a class: significant, routine update, seasonal re-estimation or flag only. Likely method changes are labelled separately, and responses that look broken are held back for manual review. Changes are sent as Telegram alerts. A separate step publishes pages, charts, CSV files and SHA-256 hashes of the raw responses to a public Git repository.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
