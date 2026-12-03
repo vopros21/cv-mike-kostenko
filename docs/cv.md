@@ -43,6 +43,10 @@ Ensuring quality and reliability of a complex fintech platform through structure
 
 Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.
 
+### [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html) | Data archive | 2026 – Present | Python, PostgreSQL, systemd, Raspberry Pi
+
+Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
+
 ### [HubitHab](https://singledev.eu/projects/hubithab.html) | iOS app | 2024 – Present | Swift, SwiftUI, HealthKit, Spring Boot
 
 Automatic habit tracker: pulls activity from GitHub, LeetCode, HealthKit and X, with no manual logging.
