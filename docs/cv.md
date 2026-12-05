@@ -47,6 +47,10 @@ Interactive map of Portugal's PNCT-eligible territories, with Idealista property
 
 Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
 
+### [tig-resender](https://singledev.eu/projects/tig-resender.html) | Telegram bot | 2026 – Present | Python, yt-dlp, ffmpeg, Telegram Bot API, Raspberry Pi
+
+Private bot that downloads videos from a link and sends them back in Telegram, up to 2 GB through a self-hosted Bot API server.
+
 ### [HubitHab](https://singledev.eu/projects/hubithab.html) | iOS app | 2024 – Present | Swift, SwiftUI, HealthKit, Spring Boot
 
 Automatic habit tracker: pulls activity from GitHub, LeetCode, HealthKit and X, with no manual logging.

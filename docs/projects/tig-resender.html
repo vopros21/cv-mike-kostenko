@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tig-resender — Mike Kostenko</title>
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../#systems" aria-current="true">Systems</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Systems I run</a></p>
+            <h1>tig-resender</h1>
+            <p class="sub">Send a link, get the video back in Telegram</p>
+            <p class="meta">Private Telegram bot, 2026 to present. Allow-listed users only.</p>
+        </header>
+        <div class="body">
+            <h2>Overview</h2>
+            <p>A private Telegram bot: send it a link from YouTube or most other video sites and it sends the video back to the same chat, ready to play inline on iPhone and Android. It can also return audio only (m4a or mp3), handles several links in one message and lets a user cancel their own jobs. Strangers get a short refusal, and the owner gets their name and ID so they can be added.</p>
+
+            <h2>Tech stack</h2>
+            <p>Python, python-telegram-bot, yt-dlp, ffmpeg, deno, and a self-built local Telegram Bot API server (C++, built from the official source). Runs on a Raspberry Pi as systemd services, with pytest tests.</p>
+
+            <h2>Architecture</h2>
+            <p>The cloud Bot API caps uploads at 50 MB, so the bot talks to a local Bot API server on 127.0.0.1 that accepts files up to 2 GB passed as local paths. Jobs run one at a time from a queue. yt-dlp picks H.264 and AAC at up to 1080p and merges them without re-encoding, falling back to 720p or 480p if the file would exceed 2 GB; downloads go to a dedicated directory that is wiped after every job, and a job is refused when disk space runs low. A daily systemd timer updates yt-dlp and deno, since YouTube changes often, and an HTTP 403 triggers one retry with a fresh extraction. Unit failures and download errors the bot can't explain are sent to the owner as Telegram alerts.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
