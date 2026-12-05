@@ -40,10 +40,14 @@
             <p>Official statistics get revised after publication, sometimes quietly. Stat snapshot fetches series from Eurostat, INE (Statistics Portugal) and Banco de Portugal every day, keeps every version of every value since November 2026, and lists what changed. The idea came from an ex-auditor who kept copies of indicators because the online sources kept changing them. It tracks 19 series (December 2026): prices, unemployment, GDP, government deficit and debt, house prices, housing loan rates and population figures, some by municipality or region.</p>
 
             <h2>Tech stack</h2>
-            <p>Python, psycopg, PostgreSQL, pytest. Runs on a Raspberry Pi as a systemd timer and one-shot service; the public site is static pages on GitHub Pages.</p>
+            <p>Python, psycopg, PostgreSQL, pytest, OpenTimestamps, restic. Runs on a Raspberry Pi as a systemd timer and one-shot service; the public site is static pages on GitHub Pages. An encrypted off-site copy goes to Cloudflare R2 every night.</p>
 
             <h2>Architecture</h2>
             <p>A nightly run stores the raw response when it changes and adds a new row only when a value or its status flag changes, so any past state can be rebuilt. Each change is sorted into a class: significant, routine update, seasonal re-estimation or flag only. Likely method changes are labelled separately, and responses that look broken are held back for manual review. Changes are sent as Telegram alerts. A separate step publishes pages, charts, CSV files and SHA-256 hashes of the raw responses to a public Git repository.</p>
+            <p>Each night also gets a digest: a file listing every check made that night, failed ones included, with the SHA-256 of what the source sent, chained by hash to the digest before it. The digest is timestamped with OpenTimestamps, which anchors it in Bitcoin. That shows the record existed in exactly this form by that date and hasn't changed since; it can't show that the source really sent those numbers. Raw responses, digests and proofs also go every night to an encrypted restic repository on Cloudflare R2 that is never pruned; a full restore from it gave identical files.</p>
+
+            <h2>How to verify</h2>
+            <p>The digests and their proofs are in the data repository's <a href="https://github.com/singledev-eu/stat-snapshot-data/tree/main/digests" rel="noopener"><code>digests/</code> folder</a>. Each digest has a <code>prev:</code> line with the SHA-256 of the file before it, so changing or removing an old file breaks every later one. To check the time, drop a digest and its <code>.ots</code> file on <a href="https://opentimestamps.org" rel="noopener">opentimestamps.org</a>, or run <code>pip install opentimestamps-client</code> and <code>ots verify &lt;file&gt;.txt.ots</code> (a full check needs a Bitcoin node). A new proof stays pending for some hours and is completed on a later night. In each <code>fetch</code> line, the hash after the HTTP status is the SHA-256 of the raw response.</p>
         </div>
     </main>
 

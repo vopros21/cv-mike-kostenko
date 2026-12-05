@@ -46,6 +46,7 @@ Interactive map of Portugal's PNCT-eligible territories, with Idealista property
 ### [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html) | Data archive | 2026 – Present | Python, PostgreSQL, systemd, Raspberry Pi
 
 Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
+Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.
 
 ## Skills
 

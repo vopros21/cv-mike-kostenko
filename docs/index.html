@@ -152,9 +152,9 @@
                         </tr>
                         <tr data-system="statsnap">
                             <th scope="row"><a href="projects/stat-snapshot.html">Stat snapshot</a></th>
-                            <td class="what">Daily archive of official statistics that flags silent revisions: past values changed after publication. An ex-auditor's idea, public at <a href="https://stats.singledev.eu">stats.singledev.eu</a>.<span class="status" data-checked-at="2026-12-05T12:02:13.837Z">Running</span></td>
+                            <td class="what">Daily archive of official statistics that flags silent revisions: past values changed after publication. An ex-auditor's idea, public at <a href="https://stats.singledev.eu">stats.singledev.eu</a>. Each night's record of what the sources sent is timestamped in Bitcoin with OpenTimestamps, so anyone can <a href="https://github.com/singledev-eu/stat-snapshot-data/tree/main/digests" rel="noopener">check</a> it hasn't been edited since.<span class="status" data-checked-at="2026-12-05T12:02:13.837Z">Running</span></td>
                             <td class="since">2026</td>
-                            <td class="stack">Python, PostgreSQL, systemd. Runs on a Raspberry Pi.</td>
+                            <td class="stack">Python, PostgreSQL, systemd, OpenTimestamps, restic. Runs on a Raspberry Pi, with an encrypted copy on Cloudflare R2.</td>
                         </tr>
                         <tr data-system="tigresender">
                             <th scope="row"><a href="projects/tig-resender.html">tig-resender</a></th>
