@@ -87,6 +87,9 @@
     {"at":"2026-12-07T06:04:12.762Z","prazo":true,"pnct":true,"statsnap":true},
     {"at":"2026-12-07T12:08:12.633Z","prazo":true,"pnct":true,"statsnap":true},
     {"at":"2026-12-07T18:08:13.414Z","prazo":true,"pnct":true,"statsnap":true},
-    {"at":"2026-12-08T00:05:32.618Z","prazo":true,"pnct":true,"statsnap":true}
+    {"at":"2026-12-08T00:05:32.618Z","prazo":true,"pnct":true,"statsnap":true},
+    {"at":"2026-12-08T06:03:12.749Z","prazo":true,"pnct":true,"statsnap":true},
+    {"at":"2026-12-08T12:06:12.453Z","prazo":true,"pnct":true,"statsnap":true},
+    {"at":"2026-12-08T18:01:13.106Z","prazo":true,"pnct":true,"statsnap":true}
   ]
 }
