@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T00:05:07.864Z",
+  "generatedAt": "2026-12-16T18:05:18.025Z",
   "metrics": [
     {
       "id": "prazo_active_users",
@@ -7,7 +7,7 @@
       "value": 1,
       "sentence": "Prazo is reminding {value} people about Portuguese deadlines.",
       "sentenceOne": "Prazo is reminding {value} person about Portuguese deadlines.",
-      "asOf": "2026-12-16T00:05:07.864Z",
+      "asOf": "2026-12-16T18:05:18.025Z",
       "public": true,
       "minPublic": 10
     },
@@ -50,7 +50,7 @@
     {
       "id": "prazo",
       "status": "running",
-      "checkedAt": "2026-12-16T00:05:08.304Z",
+      "checkedAt": "2026-12-16T18:05:18.480Z",
       "uptime": {
         "pct": 100,
         "days": 29
@@ -59,7 +59,7 @@
     {
       "id": "pnct",
       "status": "running",
-      "checkedAt": "2026-12-16T00:05:08.819Z",
+      "checkedAt": "2026-12-16T18:05:18.801Z",
       "uptime": {
         "pct": 99.1,
         "days": 29
@@ -68,10 +68,10 @@
     {
       "id": "statsnap",
       "status": "running",
-      "checkedAt": "2026-12-16T00:05:08.672Z",
+      "checkedAt": "2026-12-16T18:05:18.819Z",
       "uptime": {
         "pct": 100,
-        "days": 12
+        "days": 13
       }
     },
     {
