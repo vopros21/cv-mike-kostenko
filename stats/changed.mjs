@@ -9,7 +9,7 @@ import { shownUptime } from './uptime.mjs';
 
 const load = async f => JSON.parse(await readFile(f, 'utf8'));
 const essence = d => JSON.stringify({
-  metrics: (d.metrics ?? []).map(m => [m.id, m.value, m.public, m.sentence, m.sentenceOne ?? null]),
+  metrics: (d.metrics ?? []).map(m => [m.id, m.value, m.public, m.sentence, m.sentenceOne ?? null, m.sentenceAfter ?? null]),
   systems: (d.systems ?? []).map(s => [s.id, s.status, s.checkedAt === null, shownUptime(s.uptime)]),
 });
 

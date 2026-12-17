@@ -27,7 +27,8 @@
 // stale styling after 48 h.
 //
 // Each run also appends this run's health checks to docs/data/checks.json ({at, prazo, pnct, statsnap}:
-// true = passed, false = failed, null = not checked), keeps the last 35 days, and computes
+// true = passed, false = failed, null = not checked; a failed check is retried once after 30 s and
+// only a second failure is recorded as false), keeps the last 35 days, and computes
 // uptime_30d and each checked system's uptime from it (stats/uptime.mjs).
 //
 // Node 18+ (global fetch), no dependencies. Meant to run from cron on the Raspberry Pi,
@@ -185,14 +186,35 @@ async function parkingBookingsWeek() {
 // ---------- health checks: one per system ----------
 // Each returns 'running' | 'degraded' | null (null = not checked; the site keeps its static text).
 
-/** Running if the URL answers 200 within 10 s. */
+/** Running if the URL answers 2xx within 10 s; logs why not otherwise. */
 async function siteStatus(url) {
   try {
     const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10_000) });
-    return res.status === 200 ? 'running' : 'degraded';
-  } catch {
+    if (res.ok) return 'running';
+    console.error(`[collect] ${url}: HTTP ${res.status}`);
+    return 'degraded';
+  } catch (e) {
+    console.error(`[collect] ${url}: ${e.cause?.code ?? e.name}: ${e.cause?.message ?? e.message}`);
     return 'degraded';
   }
+}
+
+// A failed health check is tried once more after this delay; only a second failure is recorded.
+const RETRY_DELAY_MS = 30_000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/** Runs one system's check, retrying a failure once; logs both attempts. null = not checked. */
+async function checkWithRetry(id) {
+  const attempt = async n => {
+    const status = await runSource(`health:${id}`, HEALTH[id]);
+    console.error(`[collect] health:${id} attempt ${n}/2: ${status ?? 'not checked'}`);
+    return status;
+  };
+  const first = await attempt(1);
+  if (first !== 'degraded') return first;
+  console.error(`[collect] health:${id}: retrying in ${RETRY_DELAY_MS / 1000} s`);
+  await sleep(RETRY_DELAY_MS);
+  return attempt(2);
 }
 
 const HEALTH = {
@@ -206,9 +228,9 @@ const HEALTH = {
       return 'degraded';                              // non-zero exit: inactive, failed or unknown
     }
   },
-  /** Running if https://pnct.singledev.eu answers 200 within 10 s. */
+  /** Running if https://pnct.singledev.eu answers 2xx within 10 s (retried once, see checkWithRetry). */
   pnct: () => siteStatus('https://pnct.singledev.eu/'),
-  /** Running if https://stats.singledev.eu answers 200 within 10 s. */
+  /** Running if https://stats.singledev.eu answers 2xx within 10 s (retried once, see checkWithRetry). */
   statsnap: () => siteStatus('https://stats.singledev.eu/'),
 };
 
@@ -218,11 +240,12 @@ const METRICS = [
   { id: 'prazo_active_users', system: 'prazo', public: true, minPublic: 10, source: prazoActiveUsers,
     sentence: 'Prazo is reminding {value} people about Portuguese deadlines.',
     sentenceOne: 'Prazo is reminding {value} person about Portuguese deadlines.' },
-  { id: 'pnct_visitors_30d', system: 'pnct', public: true, minPublic: 100, source: pnctVisitors30d,
+  { id: 'pnct_visitors_30d', system: 'pnct', public: true, minPublic: 100, period: '30d', source: pnctVisitors30d,
     sentence: 'The PNCT map had {value} visitors in the last 30 days.',
     sentenceOne: 'The PNCT map had {value} visitor in the last 30 days.' },
-  { id: 'uptime_30d', system: null, public: true, source: uptime30d,
-    sentence: 'Over the last 30 days, {value}% of health checks on my public systems passed.' },
+  { id: 'uptime_30d', system: null, public: true, period: '30d', source: uptime30d,
+    sentence: 'Over the last 30 days, {value}% of health checks on my public systems passed.',
+    sentenceAfter: 'My public systems passed {value}% of their health checks.' },
   { id: 'parking_active_users', system: 'parking', public: false, source: parkingActiveUsers,
     sentence: 'The office parking service has {value} active users.' },
   { id: 'parking_bookings_week', system: 'parking', public: false, source: parkingBookingsWeek,
@@ -230,6 +253,10 @@ const METRICS = [
 ];
 
 // minPublic: the metric is rendered only once its value reaches this (optional) threshold.
+// period: the time window a sentence names ("in the last 30 days"). sentenceAfter (optional): the
+// sentence to use when a metric with the same period is rendered before it in the paragraph, so
+// the time phrase isn't repeated.
+const registered = id => METRICS.find(x => x.id === id) ?? {};
 
 // Status shown when a system isn't checked: hubithab is in development; parking is out of reach
 // from the Pi, so it gets a plain description instead of a live status.
@@ -280,7 +307,7 @@ async function collect(history) {
   // Health checks first: this run's results count towards uptime_30d.
   const systems = await Promise.all(SYSTEMS.map(async s => {
     if (s.unchecked || !HEALTH[s.id]) return { id: s.id, status: s.status, checkedAt: null };
-    const status = await runSource(`health:${s.id}`, HEALTH[s.id]);
+    const status = await checkWithRetry(s.id);
     return status
       ? { id: s.id, status, checkedAt: checkTime() }
       : { id: s.id, status: s.status, checkedAt: null };
@@ -303,6 +330,8 @@ async function collect(history) {
       value,
       sentence: m.sentence,
       ...(m.sentenceOne ? { sentenceOne: m.sentenceOne } : {}),
+      ...(m.sentenceAfter ? { sentenceAfter: m.sentenceAfter } : {}),
+      ...(m.period ? { period: m.period } : {}),
       asOf: value === null ? null : (r.asOf ?? now),
       public: m.public,
       ...(isNumber(m.minPublic) ? { minPublic: m.minPublic } : {}),
@@ -374,9 +403,17 @@ const publishable = m => m && m.public === true && isNumber(m.value)
   && typeof m.sentence === 'string' && m.sentence.includes('{value}')
   && (!m.sentence.includes('{month}') || validTime(m.asOf));
 
-/** One sentence as HTML. A unit right after {value} (e.g. "%") goes inside the teal span. */
-function sentenceHtml(m) {
-  const template = m.value === 1 && typeof m.sentenceOne === 'string' && m.sentenceOne.includes('{value}') ? m.sentenceOne : m.sentence;
+// period and sentenceAfter come from live.json, or from the registry for a live.json written before
+// they existed (so --from on older data still avoids the repeated time phrase).
+const periodOf = m => m.period ?? registered(m.id).period ?? null;
+const sentenceAfterOf = m => [m.sentenceAfter, registered(m.id).sentenceAfter]
+  .find(t => typeof t === 'string' && t.includes('{value}')) ?? null;
+
+/** One sentence as HTML. A unit right after {value} (e.g. "%") goes inside the teal span.
+ * `after`: a metric with the same period is rendered earlier in the paragraph. */
+function sentenceHtml(m, after = false) {
+  const template = after && sentenceAfterOf(m) ? sentenceAfterOf(m)
+    : m.value === 1 && typeof m.sentenceOne === 'string' && m.sentenceOne.includes('{value}') ? m.sentenceOne : m.sentence;
   return template.split(/(\{value\}%?|\{month\})/).map(part => {
     if (part.startsWith('{value}')) {
       const unit = part.slice('{value}'.length);
@@ -392,7 +429,8 @@ function liveBlock(data) {
   const ind = '                ';
   if (!validTime(data.generatedAt) || !metrics.length) return `${ind}<p class="now-text">${FALLBACK}</p>\n`;
   const at = esc(data.generatedAt);
-  return `${ind}<p class="now-text" id="now-text" data-generated-at="${at}"><span class="label">Right now:</span> ${metrics.map(sentenceHtml).join(' ')}</p>\n`
+  return `${ind}<p class="now-text" id="now-text" data-generated-at="${at}"><span class="label">Right now:</span> ${metrics.map((m, i) => sentenceHtml(m,
+    periodOf(m) !== null && metrics.slice(0, i).some(p => periodOf(p) === periodOf(m)))).join(' ')}</p>\n`
     + `${ind}<p class="now-meta" id="now-meta"><span class="dot" aria-hidden="true"></span><span>updated <time datetime="${at}">${stampFormat.format(new Date(data.generatedAt))} UTC</time></span></p>\n`;
 }
 
