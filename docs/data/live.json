@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T06:02:28.018Z",
+  "generatedAt": "2026-12-19T12:09:28.312Z",
   "metrics": [
     {
       "id": "prazo_active_users",
@@ -7,14 +7,14 @@
       "value": 1,
       "sentence": "Prazo is reminding {value} people about Portuguese deadlines.",
       "sentenceOne": "Prazo is reminding {value} person about Portuguese deadlines.",
-      "asOf": "2026-12-19T06:02:28.018Z",
+      "asOf": "2026-12-19T12:09:28.312Z",
       "public": true,
       "minPublic": 10
     },
     {
       "id": "pnct_visitors_30d",
       "system": "pnct",
-      "value": 1750,
+      "value": 1780,
       "sentence": "The PNCT map had {value} visitors in the last 30 days.",
       "sentenceOne": "The PNCT map had {value} visitor in the last 30 days.",
       "period": "30d",
@@ -29,7 +29,7 @@
       "sentence": "Over the last 30 days, {value}% of health checks on my public systems passed.",
       "sentenceAfter": "My public systems passed {value}% of their health checks.",
       "period": "30d",
-      "asOf": "2026-12-19T06:02:28.018Z",
+      "asOf": "2026-12-19T12:09:28.312Z",
       "public": true
     },
     {
@@ -53,7 +53,7 @@
     {
       "id": "prazo",
       "status": "running",
-      "checkedAt": "2026-12-19T06:02:28.504Z",
+      "checkedAt": "2026-12-19T12:09:28.804Z",
       "uptime": {
         "pct": 100,
         "days": 30
@@ -62,7 +62,7 @@
     {
       "id": "pnct",
       "status": "running",
-      "checkedAt": "2026-12-19T06:02:28.713Z",
+      "checkedAt": "2026-12-19T12:09:29.173Z",
       "uptime": {
         "pct": 99.1,
         "days": 30
@@ -71,7 +71,7 @@
     {
       "id": "statsnap",
       "status": "running",
-      "checkedAt": "2026-12-19T06:02:28.800Z",
+      "checkedAt": "2026-12-19T12:09:29.200Z",
       "uptime": {
         "pct": 100,
         "days": 15
