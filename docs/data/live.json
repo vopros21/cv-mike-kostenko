@@ -57,6 +57,29 @@
       "minPublic": 30
     },
     {
+      "id": "kb_docs_indexed",
+      "system": "ideas",
+      "value": 1365,
+      "sentence": "The idea engine has indexed {value} documents.",
+      "figure": "{value} documents indexed",
+      "hero": false,
+      "asOf": "2026-12-21T14:16:13.000Z",
+      "public": true,
+      "minPublic": 500
+    },
+    {
+      "id": "first_steps_completed",
+      "system": "ideas",
+      "value": 1,
+      "sentence": "The idea engine has led to {value} first steps completed.",
+      "figure": "{value} first steps completed",
+      "hero": false,
+      "replaces": "kb_docs_indexed",
+      "asOf": "2026-12-21T14:16:13.000Z",
+      "public": true,
+      "minPublic": 25
+    },
+    {
       "id": "family_archive_people",
       "system": "family",
       "value": 286,

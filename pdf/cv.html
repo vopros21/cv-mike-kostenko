@@ -53,8 +53,8 @@
     border: 1px solid var(--line);
     display: grid; grid-template-columns: max-content 1fr; gap: 2mm 9mm;
   }
-  /* Skills spans the panel; Certifications and Languages share the last row (Education is md-only) */
-  .side > section:first-child { grid-column: 1 / -1; }
+  /* Skills and Certifications span the panel; the short Education and Languages share the last row */
+  .side > section:nth-child(-n+2) { grid-column: 1 / -1; }
 
   h2 {
     font-size: 10.2pt; font-weight: 700; color: var(--text);
@@ -86,6 +86,11 @@
   .project { border: 1px solid var(--line); border-radius: 2.5mm; padding: 1.8mm 3.2mm; margin-bottom: 1.6mm;
              background: linear-gradient(160deg, rgba(96,140,255,0.06), rgba(170,120,255,0.05)); }
   .project:last-child { margin-bottom: 0; }
+  /* The PDF's projects: one box, one line each */
+  .projects-box { border: 1px solid var(--line); border-radius: 2.5mm; padding: 1.8mm 3.2mm;
+                  background: linear-gradient(160deg, rgba(96,140,255,0.06), rgba(170,120,255,0.05)); }
+  .projects-box .project { border: 0; border-radius: 0; padding: 0; margin: 1.2mm 0 0; background: none; }
+  .projects-box .project:first-child { margin-top: 0; }
   .project h3 { font-size: 9.6pt; margin: 0 0 0.6mm; }
   .project h3 .meta { font-weight: 500; color: var(--faint); font-size: 8.2pt; }
   .project p { margin: 0; color: var(--muted); }
@@ -135,7 +140,6 @@
         </ul>
         <ul class="duties">
           <li>Analyse, estimate and implement backlog tasks; review pull requests for code quality and performance; support releases.</li>
-          <li>Provide QA with functional context on code changes.</li>
         </ul>
         <div class="sub">
           <h4>Internal platform: <a href="https://singledev.eu/projects/parking.html">Parking Service</a> <span class="when">| 2025 – Present</span></h4>
@@ -151,7 +155,6 @@
         <p class="lead">Ensuring quality and reliability of a complex fintech platform through structured testing and cross-team collaboration.</p>
         <ul class="wins">
           <li>Increased test coverage by 15% through automated tests (Python, Bash), significantly reducing manual effort.</li>
-          <li>Key contributor in a team that met all critical deadlines for product launches.</li>
         </ul>
         <ul class="duties">
           <li>Wrote test cases and requirements docs, ran functional and regression testing, and automated QA tasks with Bash and Python.</li>
@@ -161,6 +164,7 @@
 
     <section>
       <h2>Projects</h2> <span class="more pdf-only">More projects: <a href="https://singledev.eu/#systems">singledev.eu</a></span>
+      <div class="projects-box">
       <div class="project">
         <h3><a href="https://singledev.eu/projects/prazo.html">Prazo</a> <span class="meta">|<span class="md-only"> Telegram bot | 2026 – Present |</span></span><span class="desc pdf-only"> Telegram bot for official deadlines in Portugal |</span> <span class="tech">Java 21, Spring Boot, PostgreSQL, Flyway</span></h3>
         <p class="md-only">Reminds people in Portugal of official deadlines; each year's rules live in YAML, reminders queue in PostgreSQL with retry.</p>
@@ -168,6 +172,10 @@
       <div class="project">
         <h3><a href="https://singledev.eu/projects/router-dashboard.html">Router dashboard</a> <span class="meta">|<span class="md-only"> Web app | 2026 – Present |</span></span><span class="desc pdf-only"> read-only, encrypted router protocol, lockout circuit breaker |</span> <span class="tech">Java 21, Spring Boot 3</span></h3>
         <p class="md-only">Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.</p>
+      </div>
+      <div class="project">
+        <h3><a href="https://singledev.eu/projects/idea-engine.html">Idea engine</a> <span class="meta">|<span class="md-only"> Personal tool | 2026 – Present |</span></span><span class="desc pdf-only"> collects ideas, groups notes into themes, suggests next steps |</span> <span class="tech">Python, FastAPI, LLM API, local embeddings</span></h3>
+        <p class="md-only">Finds new ideas, connects them with old notes and nudges the stalled ones forward. A daily AI agent (a scheduled Claude task) reads several sources and saves only ideas worth keeping; notes are grouped into themes and matched to projects, with embeddings computed on the Raspberry Pi; a Telegram bot brings back old ideas and suggests one small next step each evening.</p>
       </div>
       <div class="project">
         <h3><a href="https://singledev.eu/projects/stat-snapshot.html">Stat snapshot</a> <span class="meta">|<span class="md-only"> Data archive | 2026 – Present |</span></span><span class="desc pdf-only"> flags silent revisions of official statistics |</span> <span class="tech">Python, PostgreSQL, systemd, Raspberry Pi</span></h3>
@@ -181,6 +189,7 @@
       <div class="project md-only">
         <h3><a href="https://singledev.eu/projects/pnct.html">PNCT Territories Map</a> <span class="meta">| Web app | 2026 – Present |</span> <span class="tech">TypeScript, MapLibre GL, Vite, Python, Playwright, Cloudflare Pages</span></h3>
         <p>Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.</p>
+      </div>
       </div>
     </section>
   </main>
@@ -205,7 +214,7 @@
       </ul>
     </section>
 
-    <section class="md-only">
+    <section>
       <h2>Education</h2>
       <ul>
         <li><strong>Master's degree</strong> <span>– Rostov State University of Transport Communication</span></li>

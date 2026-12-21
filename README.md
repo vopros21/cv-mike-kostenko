@@ -50,9 +50,13 @@ Node 18+ (the Pi has Debian's Node 20), no npm dependencies. A source that fails
 | `recurring_products_tracked` | 100 | card only: "N recurring products tracked, as of <date>" (static) | `stats/kitchen-stock.json`, a dated value counted by hand |
 | `archive_items_saved` | 200 | "My web archive holds N items I saved."; card: "N items I saved" | counts file: my own items in the archive's `tig.db`, trash excluded |
 | `meals_cooked` | 30 | "The family assistant has helped cook N meals."; card: "N meals cooked through it" | counts file: `cook_events` in `family.db` |
+| `kb_docs_indexed` | 500 | card only (`"hero": false`): "N documents indexed", on the Idea engine card | kb's `/health` on the Pi (`docs`: documents indexed and not deleted), no token |
+| `first_steps_completed` | 25 | card only: "N first steps completed", in `kb_docs_indexed`'s place (`"replaces"`) once it reaches 25 | kb's `/first-steps/stats` (`done`), with `KB_TOKEN` read from kb's own env file |
 | `family_archive_people` | none | card only: "N people, as of <date>" (static: plain ink, no stale styling) | `stats/family-archive.json`, a dated value counted by hand |
 | `uptime_30d` | none | collected and stored, shown nowhere (`"hero": false`) | `docs/data/checks.json`, written by the collector itself |
 | `parking_*` | none | hidden (`"public": false`) | not collected: the Pi can't reach the company network; stays private until Devexperts approves |
+
+**Replacing a figure.** A metric with `replaces: "<id>"` has no card element of its own: once publishable, it is rendered in that metric's element (`data-metric` stays the slot's id), and below its threshold the slot shows its own metric.
 
 **Thresholds.** `minPublic` (optional, set per metric in `stats/collect.mjs` and copied into `live.json`) keeps a figure off the page until it is worth showing. Below it, the metric is still collected and stored, just not rendered; with nothing above its threshold the page keeps the static sentence.
 
@@ -79,6 +83,7 @@ What runs where:
 | Runner | `stats/run-on-pi.sh`: pull --rebase --autostash on `main`, collect, commit `docs/data/live.json` + `docs/index.html` + the three project pages + `docs/data/checks.json` only if a value, a status or a displayed uptime changed (`stats/changed.mjs`: uptime as shown, to 0.1 % and whole days, so movement the page doesn't show is ignored) or the last data commit is over 24 h old, push. Commit message `data: refresh live figures`. New check rows alone don't trigger a commit; `checks.json` stays modified in `~/cv-site` until the next data commit. Exits non-zero on failure and restores `live.json`/`index.html`, so a failed run commits nothing (and adds no check row) |
 | Schedule | systemd user units from `stats/systemd/`, installed in `~/.config/systemd/user/`; every 6 h, `Persistent=true`; logs: `journalctl --user -u singledev-stats` |
 | Database access | role `cv_stats` (read-only, `SELECT` on `public_stats` only), peer-mapped from the OS user `mike` in `pg_hba.conf`/`pg_ident.conf` |
+| Idea engine (kb) | `KB_URL` (default `http://127.0.0.1:8020`); `KB_ENV_FILE` (default `~/kb/.env`, kb's own file, chmod 600, outside this repo): only its `KB_TOKEN=` line is read |
 | Counts exporter | `stats/exporter/`: `singledev-counts.py` in `/usr/local/lib/singledev-counts/`, system units `singledev-counts.{service,timer}` (root, every 6 h at :45, 15 min before the collector); writes `/var/lib/singledev-counts/counts.json` (0644); logs: `journalctl -u singledev-counts` |
 
 ### Counts exporter

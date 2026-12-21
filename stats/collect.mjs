@@ -18,7 +18,9 @@
 // PRAZO_UNIT override the defaults cv_stats, prazo, prazo.service). The home-system counts come
 // from the counts-only file written by stats/exporter (COUNTS_FILE, default
 // /var/lib/singledev-counts/counts.json); the dated, hand-counted figures from
-// stats/family-archive.json and stats/kitchen-stock.json.
+// stats/family-archive.json and stats/kitchen-stock.json. The idea engine's figures come from kb on
+// the same Pi: /health (no token) and /first-steps/stats with KB_TOKEN read from kb's own env file
+// outside this repo (KB_URL, default http://127.0.0.1:8020; KB_ENV_FILE, default ~/kb/.env).
 //
 // After writing the JSON it rewrites:
 //   - in index.html, the <!-- live:start --> ... <!-- live:end --> region: the "Right now"
@@ -52,6 +54,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import os from 'node:os';
 import { DAY_MS, UPTIME_DAYS, uptimeOf, systemUptime, shownUptime } from './uptime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -214,6 +217,32 @@ const fromDatedFile = (name, key) => async () => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(j.asOf ?? '')) throw new Error(`${file}: "asOf" must be YYYY-MM-DD`);
   return { value: j[key], asOf: `${j.asOf}T00:00:00.000Z` };
 };
+// ---------- idea engine (kb, on this Pi) ----------
+
+const KB_URL = process.env.KB_URL ?? 'http://127.0.0.1:8020';
+const KB_ENV_FILE = process.env.KB_ENV_FILE ?? path.join(os.homedir(), 'kb', '.env');
+
+/** Documents kb has indexed and not deleted (vault notes, one per idea of a digest, archive items). */
+async function kbDocsIndexed() {
+  const res = await fetchWithTimeout(`${KB_URL}/health`);
+  if (!res.ok) throw new Error(`kb /health: HTTP ${res.status}`);
+  const j = await res.json();
+  if (j.ok !== true || !Number.isInteger(j.docs) || j.docs < 0) throw new Error('kb /health: unexpected format');
+  return { value: j.docs };
+}
+
+/** First steps marked done (or ticked in the note). Only the KB_TOKEN line of kb's env file is read. */
+async function firstStepsCompleted() {
+  const line = (await readFile(KB_ENV_FILE, 'utf8')).split('\n').find(l => l.startsWith('KB_TOKEN='));
+  const token = line?.slice('KB_TOKEN='.length).trim().replace(/^(['"])(.*)\1$/, '$2');
+  if (!token) throw new Error(`no KB_TOKEN in ${KB_ENV_FILE}`);
+  const res = await fetchWithTimeout(`${KB_URL}/first-steps/stats`, { headers: { 'X-KB-Token': token } });
+  if (!res.ok) throw new Error(`kb /first-steps/stats: HTTP ${res.status}`);
+  const j = await res.json();
+  if (!Number.isInteger(j.done) || j.done < 0) throw new Error('kb /first-steps/stats: unexpected format');
+  return { value: j.done };
+}
+
 // People shown on the private family archive site (people hidden from the site have no page).
 const familyArchivePeople = fromDatedFile('family-archive.json', 'people');
 // Products the kitchen stock tracker has enough history for (enough_history in its
@@ -303,6 +332,14 @@ const METRICS = [
   { id: 'meals_cooked', system: 'home', public: true, minPublic: 30, source: fromCounts('meals_cooked'),
     sentence: 'The family assistant has helped cook {value} meals.',
     figure: '{value} meals cooked through it' },
+  { id: 'kb_docs_indexed', system: 'ideas', public: true, hero: false, minPublic: 500, source: kbDocsIndexed,
+    sentence: 'The idea engine has indexed {value} documents.',
+    figure: '{value} documents indexed' },
+  // Shown in kb_docs_indexed's place on the card once it reaches minPublic.
+  { id: 'first_steps_completed', system: 'ideas', public: true, hero: false, minPublic: 25, source: firstStepsCompleted,
+    replaces: 'kb_docs_indexed',
+    sentence: 'The idea engine has led to {value} first steps completed.',
+    figure: '{value} first steps completed' },
   { id: 'family_archive_people', system: 'family', public: true, hero: false, static: true, source: familyArchivePeople,
     sentence: 'The family archive has {value} people.',
     figure: '{value} people, as of {date}' },
@@ -319,7 +356,8 @@ const METRICS = [
 
 // minPublic: the metric is rendered only once its value reaches this (optional) threshold.
 // hero: false keeps it out of "Right now". figure (optional): the project card's text in
-// index.html ({value}, {date} = asOf as "19 Dec 2026"). static: the figure is a dated count, not a
+// index.html ({value}, {date} = asOf as "19 Dec 2026"). replaces (optional): no card element of its own; once
+// publishable it is shown in the named metric's element instead. static: the figure is a dated count, not a
 // live one: no teal, no stale styling.
 // period: the time window a sentence names ("in the last 30 days"). sentenceAfter (optional): the
 // sentence to use when a metric with the same period is rendered before it in the paragraph, so
@@ -401,6 +439,7 @@ async function collect(history) {
       ...(m.figure ? { figure: m.figure } : {}),
       ...(m.hero === false ? { hero: false } : {}),
       ...(m.static ? { static: true } : {}),
+      ...(m.replaces ? { replaces: m.replaces } : {}),
       asOf: value === null ? null : (r.asOf ?? now),
       public: m.public,
       ...(isNumber(m.minPublic) ? { minPublic: m.minPublic } : {}),
@@ -481,6 +520,7 @@ const sentenceAfterOf = m => [m.sentenceAfter, registered(m.id).sentenceAfter]
 const inHero = m => (m.hero ?? registered(m.id).hero) !== false;
 const figureOf = m => [m.figure, registered(m.id).figure].find(t => typeof t === 'string' && t.includes('{value}')) ?? null;
 const isStatic = m => (m.static ?? registered(m.id).static) === true;
+const replacesOf = m => m.replaces ?? registered(m.id).replaces ?? null;
 
 /** One sentence as HTML. A unit right after {value} (e.g. "%") goes inside the teal span.
  * `after`: a metric with the same period is rendered earlier in the paragraph. */
@@ -506,9 +546,11 @@ function fill(template, m, numClass = 'num') {
 /** A project card's number: live figures in teal with data-as-of (live.js greys them after 48 h),
  * static ones in plain ink; an empty hidden paragraph when the metric isn't publishable. */
 function figureHtml(id, data) {
-  const m = (data.metrics ?? []).find(x => x.id === id);
+  const shows = m => Boolean(m && figureOf(m) && publishable(m) && (!/\{month\}|\{date\}/.test(figureOf(m)) || validTime(m.asOf)));
+  const all = data.metrics ?? [];
+  const m = all.find(x => replacesOf(x) === id && shows(x)) ?? all.find(x => x.id === id);
   const template = m ? figureOf(m) : null;
-  const ok = m && template && publishable(m) && (!/\{month\}|\{date\}/.test(template) || validTime(m.asOf));
+  const ok = shows(m);
   if (!ok) return `<p class="figure" data-metric="${esc(id)}" hidden></p>`;
   if (isStatic(m)) return `<p class="figure is-static" data-metric="${esc(id)}">${fill(template, m, 'fig')}</p>`;
   const asOf = validTime(m.asOf) ? ` data-as-of="${esc(m.asOf)}"` : '';
@@ -540,7 +582,7 @@ function statusSpan(s) {
 function bake(html, data) {
   if (!html.includes(LIVE_START) || !html.includes(LIVE_END)) throw new Error('index.html: live markers not found');
   html = html.slice(0, html.indexOf(LIVE_START) + LIVE_START.length) + '\n' + liveBlock(data) + html.slice(html.indexOf(LIVE_END));
-  for (const m of METRICS.filter(x => x.figure)) {
+  for (const m of METRICS.filter(x => x.figure && !x.replaces)) {
     const el = new RegExp(`<p class="figure[^"]*" data-metric="${m.id}"[^>]*>[\\s\\S]*?</p>`);
     if (!el.test(html)) throw new Error(`index.html: no figure for metric "${m.id}"`);
     html = html.replace(el, () => figureHtml(m.id, data));

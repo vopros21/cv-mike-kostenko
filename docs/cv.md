@@ -20,7 +20,6 @@ Developing and maintaining modules of a large-scale fintech platform across the 
 - Added unit tests for candle subscription-symbol logic (CandlePrice/CandleAlignment) edge cases.
 
 - Analyse, estimate and implement backlog tasks; review pull requests for code quality and performance; support releases.
-- Provide QA with functional context on code changes.
 
 #### Internal platform: [Parking Service](https://singledev.eu/projects/parking.html) | 2025 – Present
 
@@ -33,7 +32,6 @@ Developing and maintaining modules of a large-scale fintech platform across the 
 Ensuring quality and reliability of a complex fintech platform through structured testing and cross-team collaboration.
 
 - Increased test coverage by 15% through automated tests (Python, Bash), significantly reducing manual effort.
-- Key contributor in a team that met all critical deadlines for product launches.
 
 - Wrote test cases and requirements docs, ran functional and regression testing, and automated QA tasks with Bash and Python.
 
@@ -46,6 +44,10 @@ Reminds people in Portugal of official deadlines; each year's rules live in YAML
 ### [Router dashboard](https://singledev.eu/projects/router-dashboard.html) | Web app | 2026 – Present | Java 21, Spring Boot 3
 
 Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.
+
+### [Idea engine](https://singledev.eu/projects/idea-engine.html) | Personal tool | 2026 – Present | Python, FastAPI, LLM API, local embeddings
+
+Finds new ideas, connects them with old notes and nudges the stalled ones forward. A daily AI agent (a scheduled Claude task) reads several sources and saves only ideas worth keeping; notes are grouped into themes and matched to projects, with embeddings computed on the Raspberry Pi; a Telegram bot brings back old ideas and suggests one small next step each evening.
 
 ### [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html) | Data archive | 2026 – Present | Python, PostgreSQL, systemd, Raspberry Pi
 

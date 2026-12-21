@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea engine — Mike Kostenko</title>
+    <meta name="description" content="Idea engine: finds new ideas, connects them with old notes and nudges the stalled ones forward. A daily agent, a search and themes service on a Raspberry Pi, and a Telegram bot.">
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#systems" aria-current="true">Projects</a></li>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Things I've built</a></p>
+            <h1>Idea engine</h1>
+            <p class="sub">Finds new ideas, connects them with old notes and nudges the stalled ones forward</p>
+            <p class="meta">Private, for my own notes. December 2026 to present. It reads my <a href="tig-resender.html">web archive</a> and talks to me through the same Telegram bot.</p>
+        </header>
+        <div class="body">
+            <h2>The loop</h2>
+            <p>Every day a scheduled Claude task, an AI agent that runs on its own, reads several sources I follow. It saves only the ideas worth keeping to my notes, each with where it came from, which of my projects it fits and the smallest first step, and lists what it skipped. A service on a Raspberry Pi indexes those notes together with everything else I have written and saved. It groups them into themes and matches the themes to my projects. A Telegram bot then brings old ideas back and, every evening, suggests one small next step. My answers to the bot decide what comes back and when.</p>
+
+            <h2>What rules do, and what the LLM does</h2>
+            <p>Rules do most of the work: parsing the notes, splitting each digest into one entry per idea, search, and choosing what to show. That selection is rules and feedback. An old idea comes back only after 30 days, at most once in 90, and ideas that fit a project weigh three times as much. The evening step prefers projects that have stalled and never comes from the same project two nights running.</p>
+            <p>The LLM is used for language. It writes a one-sentence gist of each note and suggests its topics, names new topics consistently, confirms theme merges, and writes a short brief of a theme when I ask for one. The embeddings that measure how close two notes are come from a small multilingual model on the Pi itself, not from an API.</p>
+
+            <h2>Themes that merge</h2>
+            <p>Topics from many notes are mapped into themes, and two themes that look like duplicates are found by their centre, their names or the notes they share. The LLM only confirms a merge; it doesn't propose one. A merge it rejects is remembered and never asked again, and an old theme name stays as an alias, so links don't break.</p>
+
+            <h2>Privacy filter</h2>
+            <p>Notes in folders I mark as private are indexed and searchable on the Pi, but their text never goes to the LLM. They get topics only from their own tags. Themes made only of such notes are never sent anywhere, and a caller that passes results on to another model can ask for answers without them. If a folder is added to the list later, a purge command deletes what the LLM had already produced for its notes.</p>
+
+            <h2>Cost control</h2>
+            <p>A note goes to the LLM once per version of its text: an unchanged or merely renamed note costs nothing. Each run has a cap on calls, briefs are cached until their notes change, and every call is logged with its tokens and cost. Embeddings, search and selection run locally at no cost per use.</p>
+
+            <h2>Feedback buttons</h2>
+            <p>An old idea arrives with Keep, Show, Not interested and In a month. Not interested hides it for good, and In a month brings it back later. A theme has Brief me, Not interested, and Make it a project, which adds a project suggestion that I review by hand. The evening step has Done, Another, Tomorrow, In a week and Not now. Done counts as a first step completed.</p>
+
+            <h2>Link with the web archive</h2>
+            <p>The service also indexes the <a href="tig-resender.html">web archive</a>. It reads my own saved items from the archive's database, with read-only access, and indexes their text next to my notes, so a search or a theme covers both. It never writes to the archive. The bot that sends the ideas is the archive's own bot, so there is one chat for both.</p>
+
+            <h2>Tech stack</h2>
+            <p>Python, FastAPI, SQLite with FTS5, fastembed (ONNX, multilingual MiniLM), NumPy, APScheduler, DeepSeek API, pytest. Runs on a Raspberry Pi as a systemd service; the notes come from a private Git repository that the service only reads.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
