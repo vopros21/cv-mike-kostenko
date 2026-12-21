@@ -147,7 +147,7 @@ Create it in the dashboard: My Profile → API Tokens → Create Token → Custo
 node stats/referrers.mjs --dry-run    # print the message; send nothing, save nothing
 node stats/referrers.mjs --check-cf   # verify the fields and limits against the live GraphQL schema
 node stats/referrers.mjs              # send the message, then save the state
-node --test tests/referrers.test.mjs  # fixtures only: no network, no real message
+node --test tests/referrers.test.mjs tests/referrers-alert.test.mjs   # fixtures only: no network, no real message
 ```
 
 **State:** `~/.local/state/singledev-referrers/state.json` (`--state` or `REFERRERS_STATE_FILE` overrides it) keeps `first_seen`, `last_seen` and `visits` per domain and site. This repository is public, so referrer data never goes into it: the script refuses a state path inside the repo. Any failure exits non-zero and keeps the old state; the next run then covers the missed days too.
@@ -162,14 +162,15 @@ Once `main` contains this and `~/cv-site` has pulled it. The Telegram credential
 install -d -m 700 ~/.config/singledev-referrers
 (umask 077; sudo grep -E '^TELEGRAM_(BOT_TOKEN|CHAT_ID)=' /etc/pnct/pi.env > ~/.config/singledev-referrers/env)
 (set -a; . ~/.config/singledev-stats/env; node ~/cv-site/stats/referrers.mjs --dry-run)
-cp ~/cv-site/stats/systemd/singledev-referrers.{service,timer} ~/.config/systemd/user/
+cp ~/cv-site/stats/systemd/singledev-referrers{.service,-alert.service,.timer} ~/.config/systemd/user/
+systemd-analyze --user verify ~/.config/systemd/user/singledev-referrers{.service,-alert.service,.timer}
 systemctl --user daemon-reload
 systemctl --user start singledev-referrers.service    # sends the baseline message
 systemctl --user enable --now singledev-referrers.timer
 systemctl --user list-timers singledev-referrers.timer
 ```
 
-Logs: `journalctl --user -u singledev-referrers`.
+Logs: `journalctl --user -u singledev-referrers` (the alert's own: `-u singledev-referrers-alert`). Starting `singledev-referrers-alert.service` by hand sends the real alert.
 
 ### Decisions (2026-12-21)
 
@@ -180,7 +181,9 @@ Logs: `journalctl --user -u singledev-referrers`.
 - **Not clickable:** Telegram links bare domains by itself, so referrers and paths are sent as inline code, with link previews off.
 - **A broken state file is an error**, not a new baseline, which would silently forget every known domain.
 - **The new state is written to a temporary file before sending and renamed after**, so a full disk fails before the message goes out. If Telegram accepts a message but the answer is lost, the message is sent again.
-- **A failed run is retried** by systemd every 10 minutes, at most 4 attempts, because a run made up for at boot can start before the network is up. Failures aren't reported on Telegram: no message on a Monday means something is wrong.
+- **A failed run is retried** by systemd every 10 minutes, at most 4 attempts, because a run made up for at boot can start before the network is up.
+- **One failure alert, after the last attempt.** `OnFailure=` starts `singledev-referrers-alert.service`, which sends one Telegram message (`stats/referrers-alert.mjs`). `RestartMode=direct` (systemd 254+; the Pi has 257) is what keeps it to one: with the default mode the unit passes through "failed" on every retry, and the alert fired each time in a container test with the same systemd version. The alert isn't retried and needs the same network and Telegram file, so no message at all on a Monday still means something is wrong.
+- **The alert is its own small script**, sharing only `stats/telegram.mjs` with the report, so it still works when `referrers.mjs` is what's broken.
 - **A user unit** next to `singledev-stats`, with its own Telegram file, so the figures job never sees the bot token.
 
 ## Fonts

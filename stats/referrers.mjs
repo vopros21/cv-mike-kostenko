@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import { cloudflareGraphQL } from './cloudflare.mjs';
+import { sendTelegram } from './telegram.mjs';
 import { DAY_MS } from './uptime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -209,25 +210,6 @@ async function prepareState(file, state) {
     await fh.sync();
   } finally { await fh.close(); }
   return tmp;
-}
-
-// ---------- Telegram ----------
-
-async function sendTelegram(html) {
-  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat || token.startsWith('123456:')) throw new Error('TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be set');
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      body: new URLSearchParams({ chat_id: chat, text: html, parse_mode: 'HTML', disable_web_page_preview: 'true' }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    const body = await res.text();
-    if (!res.ok) throw new Error(`HTTP ${res.status} ${body.slice(0, 200)}`);
-    if (JSON.parse(body).ok !== true) throw new Error('the message was not accepted');
-  } catch (e) {   // the token is in the URL: never let it into the log
-    throw new Error(`Telegram sendMessage failed: ${`${e.message}${e.cause ? ` (${e.cause.code ?? e.cause.message})` : ''}`.replaceAll(token, '<token>')}`);
-  }
 }
 
 // ---------- --check-cf ----------

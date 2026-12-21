@@ -1,0 +1,10 @@
+# Started by OnFailure= in singledev-referrers.service: one Telegram message, no retries.
+# Starting it by hand sends the real alert.
+[Unit]
+Description=Telegram alert: the referrer report failed
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/singledev-referrers/env
+ExecStart=/usr/bin/node %h/cv-site/stats/referrers-alert.mjs
+TimeoutStartSec=1min

@@ -6,6 +6,8 @@ Description=New referrer domains, weekly Telegram message
 # A run made up for at boot can start before the network is up: try again, at most 4 times in all.
 StartLimitIntervalSec=2h
 StartLimitBurst=4
+# One Telegram alert once the attempts are used up (RestartMode=direct below: not after each one).
+OnFailure=singledev-referrers-alert.service
 
 [Service]
 Type=oneshot
@@ -14,6 +16,7 @@ EnvironmentFile=%h/.config/singledev-stats/env
 EnvironmentFile=%h/.config/singledev-referrers/env
 ExecStart=/usr/bin/node %h/cv-site/stats/referrers.mjs
 Restart=on-failure
+RestartMode=direct
 RestartSec=10min
 TimeoutStartSec=10min
 Nice=10
