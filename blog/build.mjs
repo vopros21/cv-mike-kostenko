@@ -152,8 +152,8 @@ function shell({ title, description, canonical, ogType, body }) {
             <a class="home" href="../">Mike Kostenko</a>
             <nav aria-label="Main">
                 <ul>
+                    <li><a href="../#systems">Projects</a></li>
                     <li><a href="../#work">Work</a></li>
-                    <li><a href="../#systems">Systems</a></li>
                     <li><a href="./" aria-current="true">Writing</a></li>
                     <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
                 </ul>

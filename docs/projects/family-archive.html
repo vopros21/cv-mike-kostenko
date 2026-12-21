@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private family archive — Mike Kostenko</title>
+    <meta name="description" content="Private family archive: a family-history website with an ancestor tree, evidence-graded claims linked to sources and print-ready PDFs.">
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#systems" aria-current="true">Projects</a></li>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Things I've built</a></p>
+            <h1>Private family archive</h1>
+            <p class="sub">Family history, with its sources</p>
+            <p class="meta">Private website, October 2026 to present. Invited family members only.</p>
+        </header>
+        <div class="body">
+            <h2>Overview</h2>
+            <p>A static website generated from my genealogy database (a Gramps export) and my research case files. Each person has a page with a timeline and their documents. Every event carries an evidence mark, the weakest status among the claims behind it, and those claims link to the sources they rest on. The front page has an "On this day" card built from events with an exact date.</p>
+
+            <h2>Tree and print</h2>
+            <p>The tree page shows a person's ancestors up to the oldest known, with search by name or birth year, a step down to children, and zoom by pinch or buttons. Each tree can be downloaded as a print-ready vector PDF, rendered in Chromium with Playwright, with the paper size (A4 to A0) and scale chosen per chart and a QR code back to the page. Family sheets put brothers and sisters on one page.</p>
+
+            <h2>Privacy</h2>
+            <p>Living people show only a name and a birth year. A tag in the genealogy database hides a person and all their ancestors from every page, list, search and PDF. The site sits behind Cloudflare Access: invited family members sign in with a one-time code sent by email. There is no public link.</p>
+
+            <h2>Tech stack</h2>
+            <p>Python (site generator, Pillow), JavaScript (tree and print layout), Node with Playwright (PDFs), Cloudflare Pages and Cloudflare Access.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

@@ -1,12 +1,12 @@
 # Mike Kostenko
 
-**Java Software Engineer (Backend, Fintech)**
+**Software Engineer (Java, Backend, Fintech)**
 
 [contact@singledev.eu](mailto:contact@singledev.eu) · +351 913 602 401 · [linkedin.com/in/mike-kostenko](https://www.linkedin.com/in/mike-kostenko) · [github.com/vopros21](https://github.com/vopros21) · [singledev.eu](https://singledev.eu) · Porto, Portugal · EU work authorisation
 
 ## Summary
 
-Java Software Engineer with 3+ years of backend and desktop development and 8 years in fintech at Devexperts (including 4+ years in QA). Oracle Certified Professional, Java SE 21. Core stack: Java 21, Spring, SQL/PostgreSQL, JUnit 5, Mockito, Swing, Git, CI/CD (GitHub Actions). Strong in testing, test performance and code review. Seeking senior backend roles, remote within the EU.
+Software engineer with Java as the professional core: 3+ years of Java backend and desktop development and 8 years in fintech at Devexperts (including 4+ years in QA). Also builds and runs own backend services, data pipelines and LLM features end to end. Oracle Certified Professional, Java SE 21. Core stack: Java 21, Spring, SQL/PostgreSQL, JUnit 5, Mockito, Swing, Git, CI/CD (GitHub Actions). Strong in testing, test performance and code review. Seeking senior software engineering roles, ideally backend with Java at the core, remote within the EU.
 
 ## Work Experience
 
@@ -47,6 +47,14 @@ Interactive map of Portugal's PNCT-eligible territories, with Idealista property
 
 Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
 Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.
+
+### [Family assistant, grocery ledger and web archive](https://singledev.eu/#systems) | Home system | 2026 – Present | Python, SQLite, FastAPI, DeepSeek API, Raspberry Pi
+
+Three connected services: receipts parsed with plain rules into a grocery ledger; a family Telegram bot that ranks dinners by plain arithmetic and asks an LLM only for recipes (cache first, monthly budget cap); a multi-user web archive with search, tags and a web view, read by the family bot with read-only access.
+
+### [Router dashboard](https://singledev.eu/projects/router-dashboard.html) | Web app | 2026 – Present | Java 21, Spring Boot 3
+
+Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.
 
 ## Skills
 

@@ -1,8 +1,9 @@
-// "Right now" on the homepage. The figures are baked into index.html by stats/collect.mjs;
-// this script only does what depends on the visitor's clock:
-//   - turns the baked timestamp into "updated X ago";
-//   - past 48 h: grey figures, "figures as of <date>", amber dot, and "Data stale since <date>"
-//     for systems whose last check is that old.
+// Live figures on the homepage and the project pages. The figures are baked into the HTML by
+// stats/collect.mjs; this script only does what depends on the visitor's clock:
+//   - turns the baked "Right now" timestamp into "updated X ago";
+//   - past 48 h: grey figures, "figures as of <date>", amber dot; a project card's figure turns
+//     grey once its own data-as-of is that old; and "Data stale since <date>" on a project page
+//     whose system's last check is that old.
 (function () {
   'use strict';
 
@@ -28,6 +29,12 @@
       el.textContent = 'Data stale since ' + dayFormat.format(checked);
       el.classList.add('is-warn');
     }
+  });
+
+  // Card figures whose data is older than 48 h (static, dated figures have no data-as-of)
+  document.querySelectorAll('.figure[data-as-of]').forEach(function (el) {
+    var asOf = time(el.getAttribute('data-as-of'));
+    if (asOf !== null && now - asOf > STALE_MS) el.classList.add('is-stale');
   });
 
   var text = document.getElementById('now-text');

@@ -1,0 +1,28 @@
+# Counts-only export for singledev.eu's live figures: opens tig.db and family.db read-only as root
+# and writes /var/lib/singledev-counts/counts.json (0644), which stats/collect.mjs reads as mike.
+# Install: see README, "Live figures", "Counts exporter". Logs: journalctl -u singledev-counts
+[Unit]
+Description=Export counts for singledev.eu (read-only)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/singledev-counts/singledev-counts.py
+# Creates /var/lib/singledev-counts (0755) and keeps it writable under the sandbox below.
+StateDirectory=singledev-counts
+StateDirectoryMode=0755
+UMask=0022
+Nice=10
+TimeoutStartSec=2min
+# Sandbox. The databases' directories stay writable on purpose: a read-only SQLite reader of a
+# WAL database still updates its read marks in the -shm file. The script itself never writes there.
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH

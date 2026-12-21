@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart light firmware — Mike Kostenko</title>
+    <meta name="description" content="Smart light firmware: C and ESP-IDF firmware for an ESP32-S3 RGB light in Apple Home, with a web page synced both ways.">
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#systems" aria-current="true">Projects</a></li>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Things I've built</a></p>
+            <h1>Smart light firmware</h1>
+            <p class="sub">An RGB light for Apple Home</p>
+            <p class="meta">Firmware, September 2026. ESP32-S3.</p>
+        </header>
+        <div class="body">
+            <h2>Overview</h2>
+            <p>Firmware for an ESP32-S3 that drives an RGB LED and appears in Apple Home as a lightbulb: on and off, hue, saturation and brightness. The device also serves its own web page with RGB sliders, a live preview and a power switch.</p>
+
+            <h2>How it works</h2>
+            <p>Three PWM channels (LEDC, 5 kHz, 8-bit) drive the LED. The Home side uses Espressif's HomeKit SDK; the web page and a small JSON API for state, power and colour run on the device's own HTTP server. The page polls the device, so a change made in the Home app shows up without a reload, and a change on the page shows up in Home. An unpair endpoint clears the pairing and reboots, so the light can be added again without reflashing. Wi-Fi and pairing credentials stay out of the source.</p>
+
+            <h2>Tech stack</h2>
+            <p>C, ESP-IDF 5.2, esp-homekit-sdk.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

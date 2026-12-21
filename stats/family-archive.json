@@ -1,0 +1,5 @@
+{
+  "people": 286,
+  "asOf": "2026-12-19",
+  "counted": "Person pages in the build of the private family archive site made on 2026-12-19 (with the hide tags applied). People hidden from the site have no page and are not counted. Update by hand after a deploy: count the person pages in the new build and set asOf to its build date."
+}

@@ -1,0 +1,11 @@
+# Every 6 hours, 15 minutes before the collector (singledev-stats.timer runs at 00/6:00 + up to
+# 10 min), so its counts are fresh. Runs a missed slot at boot (Persistent=true).
+[Unit]
+Description=Export counts for singledev.eu every 6 hours
+
+[Timer]
+OnCalendar=*-*-* 05,11,17,23:45:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family assistant — Mike Kostenko</title>
+    <meta name="description" content="Family assistant: a private Telegram bot that plans dinners with plain arithmetic, asks an LLM only for recipes, and sends private payment reminders.">
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#systems" aria-current="true">Projects</a></li>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Things I've built</a></p>
+            <h1>Family assistant</h1>
+            <p class="sub">Dinner plans and payment reminders</p>
+            <p class="meta">Private Telegram bot, December 2026 to present. Family only. Part of <a href="../#systems">one connected home system</a> with the <a href="grocery-ledger.html">grocery ledger</a> and the <a href="tig-resender.html">web archive</a>.</p>
+        </header>
+        <div class="body">
+            <h2>Overview</h2>
+            <p>Two jobs in one bot. Dinners: it ranks the household's meals for tonight, estimates what is still at home from the grocery purchases, and suggests new recipes for it. Payments: each person keeps their own payments and subscriptions and is reminded 3 days and 1 day before each one; nobody else sees them. Anyone not on the allow-list gets no answer at all.</p>
+
+            <h2>Plain arithmetic where it is enough</h2>
+            <p>A meal's score is the days since it was last cooked divided by how often it is usually cooked, minus a penalty for recent skips, plus a small bonus for each main ingredient at home, a bigger one if it spoils soon. The pantry is estimated the same way: everyday items from their usage rate since the last purchase, pack items (freezer, rice, flour, tins) as purchases minus what was recorded as used. A message like "cooked crepes with 300 g flour" is read with plain rules too.</p>
+
+            <h2>An LLM only for recipes</h2>
+            <p>New recipes and recipe texts are the only part that uses an LLM (DeepSeek). Recipes suggested before come from the cache first; only when fewer than two of them fit what is at home does one request go out, for exactly three recipes as JSON, checked against a fixed form and asked again once if it doesn't match. Every call is logged at peak prices, and a request that could go over the monthly budget isn't made: the cache is used instead. The request carries ingredient names and rough amounts, never people, ids, dates or prices.</p>
+
+            <h2>Saved dishes, read-only</h2>
+            <p>Dishes saved in the <a href="tig-resender.html">web archive</a> become a source of recipes. The bot opens the archive's database read-only and runs as a user that cannot write there, so nothing is ever written back. At night, speech in saved videos is transcribed with whisper.cpp and on-screen text read with Tesseract, one item at a time at low priority, pausing when the Pi runs hot. A recipe is kept only if every ingredient and step can be found in the source text; otherwise it stays an idea with a link.</p>
+
+            <h2>Why a separate bot</h2>
+            <p>Family data (meals and payments) lives here, apart from the archive service that people outside the family use. The payment reminders moved over from the archive bot in December 2026; the meal planner was built here from the start.</p>
+
+            <h2>Tech stack</h2>
+            <p>Python, python-telegram-bot, SQLite, PyYAML, DeepSeek API, whisper.cpp, Tesseract, ffmpeg, pytest. Runs on a Raspberry Pi as a systemd service.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

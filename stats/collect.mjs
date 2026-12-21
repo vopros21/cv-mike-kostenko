@@ -5,6 +5,7 @@
 //   node stats/collect.mjs --dry-run       # print the JSON, write nothing
 //   node stats/collect.mjs --out x.json    # write the JSON elsewhere
 //   node stats/collect.mjs --html x.html   # bake into another copy of index.html
+//   node stats/collect.mjs --pages dir     # project pages to bake uptime into (default: projects/ next to the HTML)
 //   node stats/collect.mjs --from y.json   # skip the sources, render an existing live.json
 //   node stats/collect.mjs --check-cf      # verify the Cloudflare query against the live schema
 //   node stats/collect.mjs --checks z.json # keep the check history elsewhere (default docs/data/checks.json)
@@ -14,14 +15,19 @@
 //
 // Environment (see README, "Live figures"): CF_API_TOKEN, CF_ACCOUNT_TAG, CF_SITE_TAG for PNCT;
 // Prazo is read with psql as the role cv_stats over the local socket (PRAZO_DB_ROLE, PRAZO_DB,
-// PRAZO_UNIT override the defaults cv_stats, prazo, prazo.service).
+// PRAZO_UNIT override the defaults cv_stats, prazo, prazo.service). The home-system counts come
+// from the counts-only file written by stats/exporter (COUNTS_FILE, default
+// /var/lib/singledev-counts/counts.json); the family archive figure from stats/family-archive.json.
 //
-// After writing the JSON it rewrites, in index.html:
-//   - the <!-- live:start --> ... <!-- live:end --> region: the "Right now" sentences (metrics that
-//     are public, have a value, and reach their optional minPublic threshold) or the static
-//     fallback sentence when there are none;
-//   - the status cell in each <tr data-system="...">: per-system uptime from the check history
-//     ("99.4% uptime, last 30 days"), or a plain word while there is under a week of history.
+// After writing the JSON it rewrites:
+//   - in index.html, the <!-- live:start --> ... <!-- live:end --> region: the "Right now"
+//     sentences (metrics that are public, have a value, reach their optional minPublic threshold
+//     and aren't marked hero: false) or the static fallback sentence when there are none;
+//   - in index.html, each <p class="figure" data-metric="...">: the project card's number, or an
+//     empty hidden paragraph when the metric isn't publishable;
+//   - on the project pages of the checked systems (SYSTEM_PAGES), the <span class="status"
+//     data-system="...">: per-system uptime from the check history ("99.4% uptime, last 30
+//     days"), or a plain word while there is under a week of history. The homepage shows no uptime.
 // Output depends only on the data, so re-rendering the same JSON gives no diff.
 // docs/scripts/live.js then turns the baked timestamp into "updated X ago" and applies the
 // stale styling after 48 h.
@@ -172,6 +178,43 @@ async function uptime30d({ now, checks }) {
   return { value: u && u.days === UPTIME_DAYS ? u.pct : null };
 }
 
+// Counts-only file written as root by stats/exporter/singledev-counts.py (timer, 15 min before each
+// run here): {"generatedAt": ISO, "counts": {"archive_items_saved": n|null, ...}}. Missing, broken or
+// older than COUNTS_MAX_AGE_MS: every figure from it is null.
+const COUNTS_FILE = process.env.COUNTS_FILE ?? '/var/lib/singledev-counts/counts.json';
+const COUNTS_MAX_AGE_MS = 72 * 60 * 60 * 1000;
+let countsFile = null;
+
+function readCounts() {
+  countsFile ??= (async () => {
+    const j = JSON.parse(await readFile(COUNTS_FILE, 'utf8'));
+    if (!validTime(j.generatedAt) || typeof j.counts !== 'object' || j.counts === null) throw new Error(`${COUNTS_FILE}: unexpected format`);
+    if (NOW.getTime() - Date.parse(j.generatedAt) > COUNTS_MAX_AGE_MS) throw new Error(`${COUNTS_FILE} is older than 72 h (${j.generatedAt})`);
+    return j;
+  })();
+  return countsFile;
+}
+
+/** A source that takes one count from the exporter's file. */
+const fromCounts = key => async () => {
+  const c = await readCounts();
+  const v = c.counts[key];
+  if (v === null || v === undefined) throw new Error(`${key}: not counted by the exporter`);
+  if (!Number.isInteger(v) || v < 0) throw new Error(`${key}: unexpected value in ${COUNTS_FILE}`);
+  return { value: v, asOf: c.generatedAt };
+};
+
+const FAMILY_FILE = path.join(here, 'family-archive.json');
+
+async function familyArchivePeople() {
+  // People shown on the private family archive site, counted by hand from a build and dated in
+  // stats/family-archive.json (people hidden from the site have no page and don't count).
+  const j = JSON.parse(await readFile(FAMILY_FILE, 'utf8'));
+  if (!Number.isInteger(j.people) || j.people < 0) throw new Error(`${FAMILY_FILE}: "people" must be a whole number`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(j.asOf ?? '')) throw new Error(`${FAMILY_FILE}: "asOf" must be YYYY-MM-DD`);
+  return { value: j.people, asOf: `${j.asOf}T00:00:00.000Z` };
+}
+
 async function parkingActiveUsers() {
   // Not collected: the Pi can't reach the company network. Private metric ("public": false)
   // until Devexperts approves publishing it.
@@ -239,11 +282,27 @@ const HEALTH = {
 const METRICS = [
   { id: 'prazo_active_users', system: 'prazo', public: true, minPublic: 10, source: prazoActiveUsers,
     sentence: 'Prazo is reminding {value} people about Portuguese deadlines.',
-    sentenceOne: 'Prazo is reminding {value} person about Portuguese deadlines.' },
+    sentenceOne: 'Prazo is reminding {value} person about Portuguese deadlines.',
+    figure: 'Reminding {value} people' },
   { id: 'pnct_visitors_30d', system: 'pnct', public: true, minPublic: 100, period: '30d', source: pnctVisitors30d,
     sentence: 'The PNCT map had {value} visitors in the last 30 days.',
-    sentenceOne: 'The PNCT map had {value} visitor in the last 30 days.' },
-  { id: 'uptime_30d', system: null, public: true, period: '30d', source: uptime30d,
+    sentenceOne: 'The PNCT map had {value} visitor in the last 30 days.',
+    figure: '{value} visitors in the last 30 days' },
+  { id: 'grocery_items_parsed', system: 'home', public: true, minPublic: 1000, source: fromCounts('grocery_items_parsed'),
+    sentence: 'My grocery ledger has parsed {value} items from receipts.',
+    figure: '{value} grocery items parsed' },
+  { id: 'archive_items_saved', system: 'home', public: true, minPublic: 200, source: fromCounts('archive_items_saved'),
+    sentence: 'My web archive holds {value} items I saved.',
+    figure: '{value} items I saved' },
+  { id: 'meals_cooked', system: 'home', public: true, minPublic: 30, source: fromCounts('meals_cooked'),
+    sentence: 'The family assistant has helped cook {value} meals.',
+    figure: '{value} meals cooked through it' },
+  { id: 'family_archive_people', system: 'family', public: true, hero: false, static: true, source: familyArchivePeople,
+    sentence: 'The family archive has {value} people.',
+    figure: '{value} people, as of {date}' },
+  // Collected and stored, shown nowhere: the homepage carries no uptime (the project pages show
+  // each system's own figure).
+  { id: 'uptime_30d', system: null, public: true, hero: false, period: '30d', source: uptime30d,
     sentence: 'Over the last 30 days, {value}% of health checks on my public systems passed.',
     sentenceAfter: 'My public systems passed {value}% of their health checks.' },
   { id: 'parking_active_users', system: 'parking', public: false, source: parkingActiveUsers,
@@ -253,20 +312,21 @@ const METRICS = [
 ];
 
 // minPublic: the metric is rendered only once its value reaches this (optional) threshold.
+// hero: false keeps it out of "Right now". figure (optional): the project card's text in
+// index.html ({value}, {date} = asOf as "19 Dec 2026"). static: the figure is a dated count, not a
+// live one: no teal, no stale styling.
 // period: the time window a sentence names ("in the last 30 days"). sentenceAfter (optional): the
 // sentence to use when a metric with the same period is rendered before it in the paragraph, so
 // the time phrase isn't repeated.
 const registered = id => METRICS.find(x => x.id === id) ?? {};
 
-// Status shown when a system isn't checked: hubithab is in development; parking is out of reach
-// from the Pi, so it gets a plain description instead of a live status.
+// The checked systems. Each one's uptime is baked into its project page (SYSTEM_PAGES).
 const SYSTEMS = [
   { id: 'prazo', status: 'running' },
   { id: 'pnct', status: 'running' },
   { id: 'statsnap', status: 'running' },
-  { id: 'parking', status: 'internal', unchecked: true },
-  { id: 'hubithab', status: 'development', unchecked: true },
 ];
+const SYSTEM_PAGES = { prazo: 'prazo.html', pnct: 'pnct.html', statsnap: 'stat-snapshot.html' };
 
 // ---------- run ----------
 
@@ -332,6 +392,9 @@ async function collect(history) {
       ...(m.sentenceOne ? { sentenceOne: m.sentenceOne } : {}),
       ...(m.sentenceAfter ? { sentenceAfter: m.sentenceAfter } : {}),
       ...(m.period ? { period: m.period } : {}),
+      ...(m.figure ? { figure: m.figure } : {}),
+      ...(m.hero === false ? { hero: false } : {}),
+      ...(m.static ? { static: true } : {}),
       asOf: value === null ? null : (r.asOf ?? now),
       public: m.public,
       ...(isNumber(m.minPublic) ? { minPublic: m.minPublic } : {}),
@@ -389,13 +452,13 @@ const LIVE_END = '<!-- live:end -->';
 const FALLBACK = '<span class="label">Right now:</span> Prazo is sending Telegram reminders about Portuguese deadlines from a Raspberry Pi, and the PNCT map is online at <a href="https://pnct.singledev.eu">pnct.singledev.eu</a>.';
 // Words for the status cell when no uptime figure is shown. A failed last check reads "Live":
 // a single failure never puts a warning on the page (the uptime figure carries it instead).
-const STATUS_WORDS = { running: 'Running', development: 'In development', degraded: 'Live',
-  internal: 'Internal, in use daily' };
+const STATUS_WORDS = { running: 'Running', degraded: 'Live' };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const validTime = iso => typeof iso === 'string' && !Number.isNaN(Date.parse(iso));
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const stampFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
 
 const publishable = m => m && m.public === true && isNumber(m.value)
@@ -408,24 +471,46 @@ const publishable = m => m && m.public === true && isNumber(m.value)
 const periodOf = m => m.period ?? registered(m.id).period ?? null;
 const sentenceAfterOf = m => [m.sentenceAfter, registered(m.id).sentenceAfter]
   .find(t => typeof t === 'string' && t.includes('{value}')) ?? null;
+// Placement and figure text: from live.json, else from the registry (older live.json files).
+const inHero = m => (m.hero ?? registered(m.id).hero) !== false;
+const figureOf = m => [m.figure, registered(m.id).figure].find(t => typeof t === 'string' && t.includes('{value}')) ?? null;
+const isStatic = m => (m.static ?? registered(m.id).static) === true;
 
 /** One sentence as HTML. A unit right after {value} (e.g. "%") goes inside the teal span.
  * `after`: a metric with the same period is rendered earlier in the paragraph. */
 function sentenceHtml(m, after = false) {
   const template = after && sentenceAfterOf(m) ? sentenceAfterOf(m)
     : m.value === 1 && typeof m.sentenceOne === 'string' && m.sentenceOne.includes('{value}') ? m.sentenceOne : m.sentence;
-  return template.split(/(\{value\}%?|\{month\})/).map(part => {
+  return fill(template, m);
+}
+
+/** A template as HTML: {value} (with a unit right after it) in the number span, {month}, {date}. */
+function fill(template, m, numClass = 'num') {
+  return template.split(/(\{value\}%?|\{month\}|\{date\})/).map(part => {
     if (part.startsWith('{value}')) {
       const unit = part.slice('{value}'.length);
-      return `<span class="num" data-value="${m.value}"${unit ? ` data-unit="${esc(unit)}"` : ''}>${numberFormat.format(m.value)}${esc(unit)}</span>`;
+      return `<span class="${numClass}" data-value="${m.value}"${unit ? ` data-unit="${esc(unit)}"` : ''}>${numberFormat.format(m.value)}${esc(unit)}</span>`;
     }
     if (part === '{month}') return monthFormat.format(new Date(m.asOf));
+    if (part === '{date}') return dateFormat.format(new Date(m.asOf));
     return esc(part);
   }).join('');
 }
 
+/** A project card's number: live figures in teal with data-as-of (live.js greys them after 48 h),
+ * static ones in plain ink; an empty hidden paragraph when the metric isn't publishable. */
+function figureHtml(id, data) {
+  const m = (data.metrics ?? []).find(x => x.id === id);
+  const template = m ? figureOf(m) : null;
+  const ok = m && template && publishable(m) && (!/\{month\}|\{date\}/.test(template) || validTime(m.asOf));
+  if (!ok) return `<p class="figure" data-metric="${esc(id)}" hidden></p>`;
+  if (isStatic(m)) return `<p class="figure is-static" data-metric="${esc(id)}">${fill(template, m, 'fig')}</p>`;
+  const asOf = validTime(m.asOf) ? ` data-as-of="${esc(m.asOf)}"` : '';
+  return `<p class="figure" data-metric="${esc(id)}"${asOf}>${fill(template, m)}</p>`;
+}
+
 function liveBlock(data) {
-  const metrics = (data.metrics ?? []).filter(publishable);
+  const metrics = (data.metrics ?? []).filter(m => publishable(m) && inHero(m));
   const ind = '                ';
   if (!validTime(data.generatedAt) || !metrics.length) return `${ind}<p class="now-text">${FALLBACK}</p>\n`;
   const at = esc(data.generatedAt);
@@ -442,19 +527,26 @@ function statusSpan(s) {
   const shown = CHECKED_SYSTEMS.includes(s.id) ? shownUptime(s.uptime) : null;
   const words = shown ? `${numberFormat.format(shown.pct)}% uptime, last ${shown.days} days` : STATUS_WORDS[status];
   const checked = validTime(s.checkedAt) ? ` data-checked-at="${esc(s.checkedAt)}"` : '';
-  return `<span class="status"${checked}>${words}</span>`;
+  return `<span class="status" data-system="${esc(s.id)}"${checked}>${words}</span>`;
 }
 
+/** index.html: the "Right now" block and every card figure. Throws if a marker or a figure is missing. */
 function bake(html, data) {
   if (!html.includes(LIVE_START) || !html.includes(LIVE_END)) throw new Error('index.html: live markers not found');
   html = html.slice(0, html.indexOf(LIVE_START) + LIVE_START.length) + '\n' + liveBlock(data) + html.slice(html.indexOf(LIVE_END));
-  for (const s of data.systems ?? []) {
-    if (!SYSTEMS.some(x => x.id === s.id)) continue;
-    const row = new RegExp(`(<tr data-system="${s.id}">[\\s\\S]*?)<span class="status[^"]*"[^>]*>[^<]*</span>`);
-    if (!row.test(html)) throw new Error(`index.html: no status cell for system "${s.id}"`);
-    html = html.replace(row, (_, before) => before + statusSpan(s));
+  for (const m of METRICS.filter(x => x.figure)) {
+    const el = new RegExp(`<p class="figure[^"]*" data-metric="${m.id}"[^>]*>[\\s\\S]*?</p>`);
+    if (!el.test(html)) throw new Error(`index.html: no figure for metric "${m.id}"`);
+    html = html.replace(el, () => figureHtml(m.id, data));
   }
   return html;
+}
+
+/** A project page: its system's status span. Throws if it is missing. */
+function bakePage(html, s, file) {
+  const el = new RegExp(`<span class="status[^"]*" data-system="${s.id}"[^>]*>[^<]*</span>`);
+  if (!el.test(html)) throw new Error(`${file}: no status for system "${s.id}"`);
+  return html.replace(el, () => statusSpan(s));
 }
 
 async function writeAtomic(file, text) {
@@ -469,6 +561,7 @@ async function main() {
   const dryRun = args.includes('--dry-run');
   const out = opt('--out') ?? DEFAULT_OUT;
   const htmlFile = opt('--html') ?? DEFAULT_HTML;
+  const pagesDir = opt('--pages') ?? path.join(path.dirname(htmlFile), 'projects');
   const from = opt('--from');
   const checksFile = opt('--checks') ?? DEFAULT_CHECKS;
 
@@ -492,11 +585,20 @@ async function main() {
     return;
   }
 
+  // Render everything first, then write: a missing marker fails the run before any file changes.
+  const html = bake(await readFile(htmlFile, 'utf8'), data);
+  const pages = [];
+  for (const s of SYSTEMS) {
+    const file = path.join(pagesDir, SYSTEM_PAGES[s.id]);
+    const stored = (data.systems ?? []).find(x => x.id === s.id) ?? { id: s.id, status: s.status, checkedAt: null, uptime: null };
+    pages.push([file, bakePage(await readFile(file, 'utf8'), stored, file)]);
+  }
   await writeAtomic(out, json);
-  await writeAtomic(htmlFile, bake(await readFile(htmlFile, 'utf8'), data));
+  await writeAtomic(htmlFile, html);
+  for (const [file, text] of pages) await writeAtomic(file, text);
   if (checks) await writeAtomic(checksFile, checksJson(checks));    // last: a failed run adds no row
   const shown = (data.metrics ?? []).filter(publishable).length;
-  console.log(`[collect] wrote ${path.relative(process.cwd(), out)} and baked ${path.relative(process.cwd(), htmlFile)}: ${shown} public metric(s) with values`);
+  console.log(`[collect] wrote ${path.relative(process.cwd(), out)}, baked ${path.relative(process.cwd(), htmlFile)} and ${pages.length} project page(s): ${shown} public metric(s) with values`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

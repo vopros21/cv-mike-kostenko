@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Router dashboard — Mike Kostenko</title>
+    <meta name="description" content="Router dashboard: a read-only Java 21 and Spring Boot 3 dashboard for a home router, with a lockout circuit breaker and outage and new-device alerts.">
+    <meta property="og:image" content="https://singledev.eu/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="container">
+            <a class="home" href="../">Mike Kostenko</a>
+            <nav aria-label="Main">
+                <ul>
+                    <li><a href="../#systems" aria-current="true">Projects</a></li>
+                    <li><a href="../#work">Work</a></li>
+                    <li><a href="../blog/">Writing</a></li>
+                    <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page container">
+        <header class="page-head">
+            <p class="crumb"><a href="../#systems">Things I've built</a></p>
+            <h1>Router dashboard</h1>
+            <p class="sub">A read-only view of the home network</p>
+            <p class="meta">Web app, November 2026 to present. Home network only.</p>
+        </header>
+        <div class="body">
+            <h2>Overview</h2>
+            <p>One page with the home router's status, connected devices and internet outages, polled once a minute. Read-only by design: it cannot change a setting.</p>
+
+            <h2>Protocol</h2>
+            <p>Each poll logs in with the router's own scheme (an RSA public key, then encrypted requests), makes five encrypted reads and logs out. Those requests are the only ones the client can make: anything else is refused by a whitelist.</p>
+
+            <h2>Lockout safety</h2>
+            <p>Any refused login that involves the credentials (wrong password, locked user, captcha, missing settings) opens a one-way circuit breaker: no request goes to the router until the app is restarted, and the page shows a red banner. A busy session only skips one poll, and only network errors before the login are retried straight away.</p>
+
+            <h2>Secrets and alerts</h2>
+            <p>Responses are mapped onto minimal Java records that declare only the fields the page needs, so Wi-Fi and line passwords are never deserialized; a test checks that no password-like field reaches the API. Telegram alerts (send-only, rate-limited) report a stopped poller, 15 minutes without a successful poll, internet outages (debounced, sent when the line is back) and each new device, once. Device nicknames and a year of outages are kept in JSON files written atomically.</p>
+
+            <h2>Tech stack</h2>
+            <p>Java 21, Spring Boot 3, Maven, JUnit (the tests never contact the router). Runs on a Raspberry Pi as a systemd service.</p>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <div class="container">
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="../blog/">writing</a>.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

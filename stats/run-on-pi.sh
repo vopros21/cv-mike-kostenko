@@ -4,12 +4,13 @@
 #
 #   1. git pull --rebase on $BRANCH (default main) in $REPO (default ~/cv-site)
 #   2. node stats/collect.mjs  (sources that fail give null; nothing is invented)
-#   3. commit docs/data/live.json + docs/index.html + docs/data/checks.json only if a value,
+#   3. commit docs/data/live.json + docs/index.html + the checked systems' project pages
+#      (uptime) + docs/data/checks.json only if a value,
 #      status or displayed uptime changed (stats/changed.mjs), or the last data commit is older
 #      than 24 h; then push
 # New check rows alone never force a commit: checks.json stays modified in the clone between
 # runs (pull uses --autostash) and goes into the next data commit.
-# Exits non-zero on any failure; live.json and index.html are restored so nothing partial is
+# Exits non-zero on any failure; the rendered files are restored so nothing partial is
 # committed (collect.mjs writes checks.json last, so a failed run adds no check row).
 set -Eeuo pipefail
 
@@ -21,7 +22,8 @@ main() {
   local branch="${BRANCH:-main}"
   local env_file="${ENV_FILE:-$HOME/.config/singledev-stats/env}"
   local max_age=$(( ${MAX_AGE_HOURS:-24} * 60 * 60 ))   # override only for testing
-  local rendered=(docs/data/live.json docs/index.html)
+  # Everything collect.mjs renders (keep in step with SYSTEM_PAGES in stats/collect.mjs).
+  local rendered=(docs/data/live.json docs/index.html docs/projects/prazo.html docs/projects/pnct.html docs/projects/stat-snapshot.html)
   local files=("${rendered[@]}" docs/data/checks.json)
   local message='data: refresh live figures'
 
@@ -56,7 +58,9 @@ main() {
 
   git add -- "${files[@]}"
   local extra
-  extra="$(git diff --cached --name-only | grep -vxF -e docs/data/live.json -e docs/index.html -e docs/data/checks.json || true)"
+  local allowed=() f
+  for f in "${files[@]}"; do allowed+=(-e "$f"); done
+  extra="$(git diff --cached --name-only | grep -vxF "${allowed[@]}" || true)"
   if [[ -n "$extra" ]]; then
     echo "run-on-pi: refusing to commit unexpected files: $extra" >&2
     return 1

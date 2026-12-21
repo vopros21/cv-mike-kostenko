@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>tig-resender — Mike Kostenko</title>
+    <title>Web archive and media bot — Mike Kostenko</title>
+    <meta name="description" content="Web archive and media bot: a private multi-user Telegram bot that saves pages, posts and videos in full, with search, tags, a web view and a weekly digest.">
     <meta property="og:image" content="https://singledev.eu/images/og.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,8 +20,8 @@
             <a class="home" href="../">Mike Kostenko</a>
             <nav aria-label="Main">
                 <ul>
+                    <li><a href="../#systems" aria-current="true">Projects</a></li>
                     <li><a href="../#work">Work</a></li>
-                    <li><a href="../#systems" aria-current="true">Systems</a></li>
                     <li><a href="../blog/">Writing</a></li>
                     <li><a href="../cv.pdf" download="CV_Kostenko_Java_Dev.pdf">CV<span class="vh"> (PDF)</span></a></li>
                 </ul>
@@ -30,20 +31,26 @@
 
     <main id="main" class="page container">
         <header class="page-head">
-            <p class="crumb"><a href="../#systems">Systems I run</a></p>
-            <h1>tig-resender</h1>
-            <p class="sub">Send a link, get the video back in Telegram</p>
-            <p class="meta">Private Telegram bot, 2026 to present. Allow-listed users only.</p>
+            <p class="crumb"><a href="../#systems">Things I've built</a></p>
+            <h1>Web archive and media bot</h1>
+            <p class="sub">Save it in full, find it later</p>
+            <p class="meta">Private Telegram bot and web view, November 2026 to present. Allow-listed users only. Part of <a href="../#systems">one connected home system</a> with the <a href="grocery-ledger.html">grocery ledger</a> and the <a href="family-assistant.html">family assistant</a>.</p>
         </header>
         <div class="body">
             <h2>Overview</h2>
-            <p>A private Telegram bot: send it a link from YouTube or most other video sites and it sends the video back to the same chat, ready to play inline on iPhone and Android. It can also return audio only (m4a or mp3), handles several links in one message and lets a user cancel their own jobs. Strangers get a short refusal, and the owner gets their name and ID so they can be added.</p>
+            <p>A Telegram bot with a separate profile for each user of a small allow-list. Send it a link and it saves the page, or sends the video back, as the user prefers; notes, forwarded posts, photos, voice messages and files can be saved too. Each user sees only their own items, in the bot and on the web.</p>
+
+            <h2>Kept in full, not just linked</h2>
+            <p>A web page is kept as its raw HTML, the article text with its images, and a PDF rendered in Chromium with cookie banners removed. A post keeps its full text, author, photos, quoted post and the rest of its thread, and the pages it links to. Videos are stored as files next to the item. An optional three-sentence summary comes from an LLM. The archive is written only while its disk is mounted, never to the SD card.</p>
+
+            <h2>Finding things again</h2>
+            <p>Full-text search, tags (typed in the bot or edited on the web), a daily resurfacing of one old item and a weekly digest. The web view has filters, tag and domain pages, the PDF and video inline, and a trash with restore. It is served from the bot process, listens only on the home network and a private VPN, and signs in with a one-time link from the bot.</p>
+
+            <h2>Media</h2>
+            <p>Send a link and get the video back in the same chat, or only its audio. Files up to 2 GB go through a self-built local Telegram Bot API server, since the cloud API stops at 50 MB. Video is fetched as H.264 and AAC and merged without re-encoding, so it plays inline on phones, stepping down in resolution if the file would be too big. Jobs run one at a time from a queue, temporary files are wiped after each one, and a daily timer keeps the downloader up to date.</p>
 
             <h2>Tech stack</h2>
-            <p>Python, python-telegram-bot, yt-dlp, ffmpeg, deno, and a self-built local Telegram Bot API server (C++, built from the official source). Runs on a Raspberry Pi as systemd services, with pytest tests.</p>
-
-            <h2>Architecture</h2>
-            <p>The cloud Bot API caps uploads at 50 MB, so the bot talks to a local Bot API server on 127.0.0.1 that accepts files up to 2 GB passed as local paths. Jobs run one at a time from a queue. yt-dlp picks H.264 and AAC at up to 1080p and merges them without re-encoding, falling back to 720p or 480p if the file would exceed 2 GB; downloads go to a dedicated directory that is wiped after every job, and a job is refused when disk space runs low. A daily systemd timer updates yt-dlp and deno, since YouTube changes often, and an HTTP 403 triggers one retry with a fresh extraction. Unit failures and download errors the bot can't explain are sent to the owner as Telegram alerts.</p>
+            <p>Python, python-telegram-bot, SQLite with FTS5, FastAPI, Jinja2, htmx (no JavaScript build), Playwright with Chromium, trafilatura, yt-dlp, ffmpeg, a local Telegram Bot API server built from source, pytest. Runs on a Raspberry Pi as systemd services, with failure alerts.</p>
         </div>
     </main>
 

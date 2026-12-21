@@ -19,17 +19,18 @@ Public CV: work experience, areas of interests, pet projects.
 
 The build also regenerates the homepage's Writing section (latest three posts) and its "Writing" nav link, between the `writing:*` and `writing-nav:*` markers in `docs/index.html`. With no published posts, both are left out; the blog index page always exists.
 
-## Live figures ("Right now" on the homepage)
+## Live figures ("Right now", project cards, uptime on project pages)
 
-`stats/collect.mjs` writes `docs/data/live.json`, then bakes the figures into `docs/index.html`: the sentences between `<!-- live:start -->` and `<!-- live:end -->`, and the status cells in the "Systems I run" table. A metric is shown only if it is `"public": true`, has a numeric `value`, and the value reaches its optional `minPublic` threshold; `null` is never displayed. With nothing publishable, the static sentence with no numbers is written instead. The output depends only on the data, so re-running on the same JSON gives no diff.
+`stats/collect.mjs` writes `docs/data/live.json`, then bakes the figures into the HTML: in `docs/index.html`, the sentences between `<!-- live:start -->` and `<!-- live:end -->` and each project card's number (`<p class="figure" data-metric="…">`, an empty hidden paragraph when the metric isn't publishable); on the project pages of the checked systems (`SYSTEM_PAGES`: `prazo.html`, `pnct.html`, `stat-snapshot.html`), the uptime in `<span class="status" data-system="…">`. The homepage shows no uptime. A metric with `"hero": false` stays out of "Right now"; `figure` is its card text. A missing marker, figure or status span fails the run before any file is written. A metric is shown only if it is `"public": true`, has a numeric `value`, and the value reaches its optional `minPublic` threshold; `null` is never displayed. With nothing publishable, the static sentence with no numbers is written instead. The output depends only on the data, so re-running on the same JSON gives no diff.
 
-`docs/scripts/live.js` does only what depends on the visitor's clock: "updated X ago", and the stale styling once `generatedAt` is older than 48 hours (grey figures, "figures as of <date>", amber dot, and "Data stale since <date>" in amber for system checks that old; that is the only amber a status cell gets). There is no animation.
+`docs/scripts/live.js` (homepage and the three project pages) does only what depends on the visitor's clock: "updated X ago", and the stale styling once `generatedAt` is older than 48 hours (grey figures, "figures as of <date>", amber dot), a card figure turning grey once its own `data-as-of` is that old (static, dated figures have none), and "Data stale since <date>" in amber on a project page whose system's last check is that old (the only amber a status gets). There is no animation. `docs/scripts/filter.js` runs the project filter buttons; without JavaScript they stay hidden and every card shows.
 
 ```sh
 node stats/collect.mjs --dry-run     # run the sources, print the JSON, write nothing
 node stats/collect.mjs               # write docs/data/live.json and bake docs/index.html
 node stats/collect.mjs --from x.json --out /tmp/site/data/live.json --html /tmp/site/index.html
-                                     # render existing data into a copy of the site (no sources run)
+                                     # render existing data into a copy of the site (no sources run);
+                                     # project pages are taken from projects/ next to --html (or --pages dir)
 node stats/collect.mjs --check-cf    # verify the Cloudflare query against the live GraphQL schema
 node stats/collect.mjs --dry-run --now 2026-12-20T09:00:00Z
                                      # testing: run as of that date (PNCT window, check row, uptime windows)
@@ -46,7 +47,11 @@ Node 18+ (the Pi has Debian's Node 20), no npm dependencies. A source that fails
 | --- | --- | --- | --- |
 | `prazo_active_users` | 10 | "Prazo is reminding N people about Portuguese deadlines." | `SELECT people_reminded FROM public_stats` in Prazo's database, with `psql -At` as the read-only role `cv_stats` over the local socket |
 | `pnct_visitors_30d` | 100 | "The PNCT map had N visitors in the last 30 days." | Cloudflare Web Analytics, GraphQL `rumPageloadEventsAdaptiveGroups` → `sum.visits`, filtered by site tag and `requestHost: pnct.singledev.eu` |
-| `uptime_30d` | none | "Over the last 30 days, N% of health checks on my public systems passed." | `docs/data/checks.json`, written by the collector itself |
+| `grocery_items_parsed` | 1000 | "My grocery ledger has parsed N items from receipts."; card: "N grocery items parsed" | counts file (below): purchases in the family assistant's `family.db` |
+| `archive_items_saved` | 200 | "My web archive holds N items I saved."; card: "N items I saved" | counts file: my own items in the archive's `tig.db`, trash excluded |
+| `meals_cooked` | 30 | "The family assistant has helped cook N meals."; card: "N meals cooked through it" | counts file: `cook_events` in `family.db` |
+| `family_archive_people` | none | card only: "N people, as of <date>" (static: plain ink, no stale styling) | `stats/family-archive.json`, a dated value counted by hand |
+| `uptime_30d` | none | collected and stored, shown nowhere (`"hero": false`) | `docs/data/checks.json`, written by the collector itself |
 | `parking_*` | none | hidden (`"public": false`) | not collected: the Pi can't reach the company network; stays private until Devexperts approves |
 
 **Thresholds.** `minPublic` (optional, set per metric in `stats/collect.mjs` and copied into `live.json`) keeps a figure off the page until it is worth showing. Below it, the metric is still collected and stored, just not rendered; with nothing above its threshold the page keeps the static sentence.
@@ -54,7 +59,11 @@ Node 18+ (the Pi has Debian's Node 20), no npm dependencies. A source that fails
 - **People Prazo is reminding**: users who finished onboarding (Prazo only creates the user row then; `/delete` removes it), have at least one obligation that produces reminders (a car, a property, landlord, or IRS reminders on), and whose most recent delivery attempt is not a permanent Telegram failure (blocked the bot, account deactivated, chat not found). The view lives in Prazo's repo (`V5__public_stats_view.sql`) and returns counts only; the role setup is in Prazo's `ops/cv-stats/`.
 - **PNCT visitors**: Cloudflare's "visits" (the figure Web Analytics shows as Visits) over the last 30 full days in Europe/Lisbon, today excluded, counting only the production host (Pages preview hosts share the site tag). Web Analytics data starts on 16 Nov 2026 (`PNCT_DATA_SINCE`), so the value stays `null` until the whole window lies after it: the first figure comes on 16 Dec 2026. A window with no recorded data gives `null`, not 0.
 - **Uptime**: every run appends one row to `docs/data/checks.json`, `{"at": …, "prazo": true|false|null, "pnct": true|false|null, "statsnap": true|false|null}` (passed, failed, not checked; a key missing from an older row also means not checked), one row per line, and drops rows older than 35 days. `uptime_30d` is passed checks ÷ all checks (all checked systems) over the last 30 days, rounded down to 0.1 % so a single failure never shows as 100 %. It stays `null` until the history covers 30 days. Each checked system (`prazo`, `pnct`, `statsnap`) also gets its own figure with the same rule, stored on its entry in `systems` as `"uptime": {"pct": 99.4, "days": 30}` (`days`: whole days of the 30-day window its history covers, counted from the first row in which it was checked) or `null` (no results). All of these come from one helper, `stats/uptime.mjs`; results that are `null` or missing (not checked) count for none of them.
-- **Statuses**: the check behind each row: `prazo` passes if `systemctl is-active prazo.service` succeeds, `pnct` if `https://pnct.singledev.eu/` answers 2xx within 10 s, `statsnap` if `https://stats.singledev.eu/` does (the public site only, not the nightly fetch). A failed check (non-2xx, timeout, DNS or network error, inactive unit) is tried once more after 30 s, and only a second failure is recorded as `false`; both attempts are logged. `live.json` keeps the last result as `status` (`running` / `degraded`, for my own use). The table shows the system's uptime instead: "99.4% uptime, last 30 days" once its history covers 30 days, "… last N days" from 7 days on, and with less than a week (or no data) "Running" if the last check passed, otherwise the neutral "Live". A failed check never adds a warning, a colour or a date; it only lowers the figure. `parking` and `hubithab` aren't checked: parking shows the static text "Internal, in use daily" (the Pi can't reach it), hubithab "In development".
+- **Grocery items parsed**: rows in `purchases` in `family.db`, one per receipt line the grocery ledger synced. The ledger's sync saves its state only when the bot's total equals the number of lines in its `items.csv` (rows with a valid date and a name; it starts over otherwise), so after each successful hourly sync the two match. Checked by hand on 21 Dec 2026: 1,678 in `family.db`, 1,678 lines in `items.csv`, no difference. Nothing on the Pi can read `items.csv`, so the collector can't repeat that check.
+- **Archive items saved**: items in `tig.db` whose `user_id` is the bot's `OWNER_ID` and that aren't in the trash (`deleted_at IS NULL`). Other users' items are never counted, and the owner's id never leaves the exporter.
+- **Meals cooked**: rows in `cook_events` (a meal marked Cooked; Undo deletes the row).
+- **Family archive people**: person pages in a build of the private family site (people hidden from the site have no page). Update `stats/family-archive.json` by hand after a deploy (`people`, `asOf` = the build date); a change of either is committed by the next run.
+- **Statuses**: the check behind each project page's uptime: `prazo` passes if `systemctl is-active prazo.service` succeeds, `pnct` if `https://pnct.singledev.eu/` answers 2xx within 10 s, `statsnap` if `https://stats.singledev.eu/` does (the public site only, not the nightly fetch). A failed check (non-2xx, timeout, DNS or network error, inactive unit) is tried once more after 30 s, and only a second failure is recorded as `false`; both attempts are logged. `live.json` keeps the last result as `status` (`running` / `degraded`, for my own use). The project page shows the system's uptime instead: "99.4% uptime, last 30 days" once its history covers 30 days, "… last N days" from 7 days on, and with less than a week (or no data) "Running" if the last check passed, otherwise the neutral "Live". A failed check never adds a warning, a colour or a date; it only lowers the figure. Parking isn't checked (the Pi can't reach it); its card says "Used by about 80 colleagues", the figure already in the Work section.
 - Singular forms ("1 person", "1 visitor") come from each metric's `sentenceOne`.
 - No repeated time phrase: a metric with a `period` (e.g. `"30d"`) and a `sentenceAfter` uses that sentence when a metric with the same period is rendered before it in the paragraph. `uptime_30d` then reads "My public systems passed N% of their health checks."; alone it keeps its own sentence. For a `live.json` written before these fields existed, the renderer takes them from the registry in `stats/collect.mjs`.
 
@@ -67,9 +76,31 @@ What runs where:
 | Dedicated clone | `~/cv-site` (remote `git@github-cv-site:vopros21/cv-mike-kostenko.git`) |
 | Deploy key | `~/.ssh/cv-site-deploy`, used through the `github-cv-site` host alias in `~/.ssh/config`; write access to this repository only |
 | Secrets | `~/.config/singledev-stats/env` (chmod 600): `CF_API_TOKEN`, `CF_ACCOUNT_TAG`, `CF_SITE_TAG` |
-| Runner | `stats/run-on-pi.sh`: pull --rebase --autostash on `main`, collect, commit `docs/data/live.json` + `docs/index.html` + `docs/data/checks.json` only if a value, a status or a displayed uptime changed (`stats/changed.mjs`: uptime as shown, to 0.1 % and whole days, so movement the page doesn't show is ignored) or the last data commit is over 24 h old, push. Commit message `data: refresh live figures`. New check rows alone don't trigger a commit; `checks.json` stays modified in `~/cv-site` until the next data commit. Exits non-zero on failure and restores `live.json`/`index.html`, so a failed run commits nothing (and adds no check row) |
+| Runner | `stats/run-on-pi.sh`: pull --rebase --autostash on `main`, collect, commit `docs/data/live.json` + `docs/index.html` + the three project pages + `docs/data/checks.json` only if a value, a status or a displayed uptime changed (`stats/changed.mjs`: uptime as shown, to 0.1 % and whole days, so movement the page doesn't show is ignored) or the last data commit is over 24 h old, push. Commit message `data: refresh live figures`. New check rows alone don't trigger a commit; `checks.json` stays modified in `~/cv-site` until the next data commit. Exits non-zero on failure and restores `live.json`/`index.html`, so a failed run commits nothing (and adds no check row) |
 | Schedule | systemd user units from `stats/systemd/`, installed in `~/.config/systemd/user/`; every 6 h, `Persistent=true`; logs: `journalctl --user -u singledev-stats` |
 | Database access | role `cv_stats` (read-only, `SELECT` on `public_stats` only), peer-mapped from the OS user `mike` in `pg_hba.conf`/`pg_ident.conf` |
+| Counts exporter | `stats/exporter/`: `singledev-counts.py` in `/usr/local/lib/singledev-counts/`, system units `singledev-counts.{service,timer}` (root, every 6 h at :45, 15 min before the collector); writes `/var/lib/singledev-counts/counts.json` (0644); logs: `journalctl -u singledev-counts` |
+
+### Counts exporter
+
+`tig.db` and `family.db` belong to other service users, so the collector (user `mike`) doesn't open them. A small root-run oneshot does: `stats/exporter/singledev-counts.py` opens each database read-only (`mode=ro`, `PRAGMA query_only`), counts, and writes only numbers:
+
+```json
+{"generatedAt": "2026-12-21T05:45:00Z", "counts": {"archive_items_saved": 312, "grocery_items_parsed": 1678, "meals_cooked": 3}}
+```
+
+A count that fails is `null` (logged, the others still written). The collector reads the file (`COUNTS_FILE` overrides the path); a missing file, a broken one or one older than 72 h gives `null` for all three, so nothing is shown. Python 3 standard library only. Test without writing: `sudo python3 /usr/local/lib/singledev-counts/singledev-counts.py --stdout`.
+
+Install (as root, once; from a checkout that has `stats/exporter/`):
+
+```sh
+sudo install -d -m 755 /usr/local/lib/singledev-counts
+sudo install -m 755 stats/exporter/singledev-counts.py /usr/local/lib/singledev-counts/
+sudo install -m 644 stats/exporter/singledev-counts.service stats/exporter/singledev-counts.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start singledev-counts.service && cat /var/lib/singledev-counts/counts.json
+sudo systemctl enable --now singledev-counts.timer
+```
 
 The runner can target another branch for testing: `BRANCH=some-test-branch ~/cv-site/stats/run-on-pi.sh`.
 
