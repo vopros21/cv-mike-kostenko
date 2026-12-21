@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aGF0kSzIZbEviv8F947RmGA6iqnSkRfZLcQKTLd3vJk='; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Open in Obsidian</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 32rem; margin: 18vh auto 0; padding: 0 1.25rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .75rem; }
+  #file { word-break: break-word; opacity: .75; }
+  a#open { display: inline-block; margin-top: .75rem; padding: .6rem 1.1rem; border-radius: .5rem; background: #7c3aed; color: #fff; text-decoration: none; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Opening Obsidian…</h1>
+  <p id="file" hidden></p>
+  <p id="bad" hidden>This link can't be opened: it isn't a link to a note in the vault.</p>
+  <p id="hint" hidden>If Obsidian didn't open, tap the button.</p>
+  <a id="open" hidden>Open in Obsidian</a>
+  <noscript><p>This page needs JavaScript to read the link.</p></noscript>
+</main>
+<script>
+// Opens a note of the "knowledges" vault in Obsidian, from a link like
+//   https://singledev.eu/o/#vault=knowledges&file=folder%2Fnote
+// (Telegram refuses obsidian:// URLs in buttons). Only vault and file are read; nothing else is ever opened.
+// No requests: everything stays in the URL fragment, which the browser never sends to the server.
+var VAULT = "knowledges";
+var MAX_FILE = 1024;
+
+function obsidianUrl(hash) {
+  var params = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  var vault = params.get("vault");
+  var file = params.get("file");
+  if (vault !== VAULT || !file || file.length > MAX_FILE || /[\u0000-\u001f\u007f]/.test(file)) return null;
+  return { file: file, url: "obsidian://open?vault=" + encodeURIComponent(vault) + "&file=" + encodeURIComponent(file) };
+}
+
+function show() {
+  var target = obsidianUrl(location.hash);
+  var el = function (id) { return document.getElementById(id); };
+  if (!target) {
+    el("title").textContent = "Not a note link";
+    el("bad").hidden = false;
+    el("file").hidden = el("hint").hidden = el("open").hidden = true;
+    el("open").removeAttribute("href");
+    return;
+  }
+  el("title").textContent = "Opening Obsidian…";
+  el("file").textContent = target.file;
+  el("open").href = target.url;
+  el("bad").hidden = true;
+  el("file").hidden = el("hint").hidden = el("open").hidden = false;
+  location.href = target.url;
+}
+
+if (typeof document !== "undefined") {
+  show();
+  window.addEventListener("hashchange", show);
+}
+</script>
+</body>
+</html>
