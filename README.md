@@ -19,6 +19,13 @@ Public CV: work experience, areas of interests, pet projects.
 
 The build also regenerates the homepage's Writing section (latest three posts) and its "Writing" nav link, between the `writing:*` and `writing-nav:*` markers in `docs/index.html`, and every other link to the blog on every page in `docs/` (outside `docs/blog/`): the pairs `<!--blog:nav-->…<!--/blog:nav-->` (the "Writing" nav link), `blog:foot` (the footer's "writing" link), `blog:rss-head` and `blog:rss-foot` (the RSS links). The markers stay in the page; their content comes from `BLOG_LINKS` in `blog/build.mjs`, with the relative path for the page's folder. With no published posts all of these are left out, and so are the blog pages' own RSS links. `/blog/` and `feed.xml` still exist, reachable by URL. The first published post brings every link back. A new page must keep the markers (copy them from an existing project page): the build fails if a page links to the blog or its feed outside a marker.
 
+## Open in Obsidian (`docs/o/`)
+
+`https://singledev.eu/o/#vault=knowledges&file=<encoded path>` opens that note in Obsidian: tig_resender's
+🔗 Obsidian buttons point here, because Telegram refuses `obsidian://` in buttons. Only the vault `knowledges` is
+accepted; no analytics, no external requests, `noindex`. After editing its script, update the sha256 in its CSP
+(`node --test tests/o-opener.test.mjs` checks it). Details in `DECISIONS.md`.
+
 ## Live figures ("Right now", project cards, uptime on project pages)
 
 `stats/collect.mjs` writes `docs/data/live.json`, then bakes the figures into the HTML: in `docs/index.html`, the sentences between `<!-- live:start -->` and `<!-- live:end -->` and each project card's number (`<p class="figure" data-metric="…">`, an empty hidden paragraph when the metric isn't publishable); on the project pages of the checked systems (`SYSTEM_PAGES`: `prazo.html`, `pnct.html`, `stat-snapshot.html`), the uptime in `<span class="status" data-system="…">`. The homepage shows no uptime. A metric with `"hero": false` stays out of "Right now"; `figure` is its card text. A missing marker, figure or status span fails the run before any file is written. A metric is shown only if it is `"public": true`, has a numeric `value`, and the value reaches its optional `minPublic` threshold; `null` is never displayed. With nothing publishable, the static sentence with no numbers is written instead. The output depends only on the data, so re-running on the same JSON gives no diff.
