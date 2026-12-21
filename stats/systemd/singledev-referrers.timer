@@ -1,0 +1,10 @@
+# Mondays 09:00 in Lisbon; a run missed while the Pi was off happens at the next boot.
+[Unit]
+Description=New referrer domains, every Monday
+
+[Timer]
+OnCalendar=Mon *-*-* 09:00:00 Europe/Lisbon
+Persistent=true
+
+[Install]
+WantedBy=timers.target

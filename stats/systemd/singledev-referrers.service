@@ -1,0 +1,19 @@
+# User service on the Pi: weekly Telegram message with new referrer domains.
+# Install: see README, "New referrer domains". Output goes to the journal:
+#   journalctl --user -u singledev-referrers
+[Unit]
+Description=New referrer domains, weekly Telegram message
+# A run made up for at boot can start before the network is up: try again, at most 4 times in all.
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+# Cloudflare credentials (shared with singledev-stats), then the Telegram ones.
+EnvironmentFile=%h/.config/singledev-stats/env
+EnvironmentFile=%h/.config/singledev-referrers/env
+ExecStart=/usr/bin/node %h/cv-site/stats/referrers.mjs
+Restart=on-failure
+RestartSec=10min
+TimeoutStartSec=10min
+Nice=10

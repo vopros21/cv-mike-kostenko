@@ -139,6 +139,50 @@ Create it in the dashboard: My Profile → API Tokens → Create Token → Custo
 - **Deploy key**: on the Pi, `ssh-keygen -t ed25519 -N "" -C "prazo-pi cv-site deploy key" -f ~/.ssh/cv-site-deploy-new`; on a machine with `gh`: `gh repo deploy-key add cv-site-deploy-new.pub -R vopros21/cv-mike-kostenko --allow-write -t "prazo-pi stats (cv-site)"`; on the Pi, `mv ~/.ssh/cv-site-deploy-new ~/.ssh/cv-site-deploy && mv ~/.ssh/cv-site-deploy-new.pub ~/.ssh/cv-site-deploy.pub` and test with `ssh -T github-cv-site`; then remove the old key: `gh repo deploy-key list -R vopros21/cv-mike-kostenko` and `gh repo deploy-key delete <id> -R vopros21/cv-mike-kostenko`.
 - **Database role**: there's no password to rotate (peer auth); to revoke access, see Prazo's `ops/cv-stats/README.md`.
 
+## New referrer domains (weekly Telegram message)
+
+`stats/referrers.mjs` asks Cloudflare Web Analytics which domains sent visitors to the sites in `stats/referrer-sites.json` and sends one Telegram message on Mondays: each domain never seen before with its visits, referring path (if known) and landing page, then the top 5 known domains (total visits, this period's in brackets). With nothing new it sends one short line. The first run for a site records everything since its `since` date as the baseline and sends a summary.
+
+```sh
+node stats/referrers.mjs --dry-run    # print the message; send nothing, save nothing
+node stats/referrers.mjs --check-cf   # verify the fields and limits against the live GraphQL schema
+node stats/referrers.mjs              # send the message, then save the state
+node --test tests/referrers.test.mjs  # fixtures only: no network, no real message
+```
+
+**State:** `~/.local/state/singledev-referrers/state.json` (`--state` or `REFERRERS_STATE_FILE` overrides it) keeps `first_seen`, `last_seen` and `visits` per domain and site. This repository is public, so referrer data never goes into it: the script refuses a state path inside the repo. Any failure exits non-zero and keeps the old state; the next run then covers the missed days too.
+
+**Adding a site:** add `{ "host": "singledev.eu", "siteTagEnv": "CF_SITE_TAG_SINGLEDEV", "since": "YYYY-MM-DD" }` to `stats/referrer-sites.json` and that variable to `~/.config/singledev-stats/env`. It gets its own baseline in the next message.
+
+### Install on the Pi
+
+Once `main` contains this and `~/cv-site` has pulled it. The Telegram credentials are the ones the pnct watcher uses, in a separate file (chmod 600):
+
+```sh
+install -d -m 700 ~/.config/singledev-referrers
+(umask 077; sudo grep -E '^TELEGRAM_(BOT_TOKEN|CHAT_ID)=' /etc/pnct/pi.env > ~/.config/singledev-referrers/env)
+(set -a; . ~/.config/singledev-stats/env; node ~/cv-site/stats/referrers.mjs --dry-run)
+cp ~/cv-site/stats/systemd/singledev-referrers.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user start singledev-referrers.service    # sends the baseline message
+systemctl --user enable --now singledev-referrers.timer
+systemctl --user list-timers singledev-referrers.timer
+```
+
+Logs: `journalctl --user -u singledev-referrers`.
+
+### Decisions (2026-12-21)
+
+- **One query per day, not one per period.** The API allows 93 days per query, 184 days of history and 10,000 rows, but over a wide range it answers from a coarser sample (1 in 10 when checked), which hid small referrers that daily queries show. Some days are sampled even so: their counts are marked `~`, and a very small referrer can still be missed. Totals in the state file are therefore estimates.
+- **Full UTC days, today excluded**, from the end of the last saved run: nothing is counted twice, and a second run on the same day does nothing. A Monday run covers Monday to Sunday.
+- **`/` is not a known referring path.** Most sites send only their origin, which arrives as `/`.
+- **Aliases** beyond those asked for: `twitter.com` with `x.com`, `web.facebook.com`, and the link or mobile hosts of Instagram, LinkedIn, Reddit and YouTube (`ALIASES` in the script). Changing them later doesn't rewrite the state file.
+- **Not clickable:** Telegram links bare domains by itself, so referrers and paths are sent as inline code, with link previews off.
+- **A broken state file is an error**, not a new baseline, which would silently forget every known domain.
+- **The new state is written to a temporary file before sending and renamed after**, so a full disk fails before the message goes out. If Telegram accepts a message but the answer is lost, the message is sent again.
+- **A failed run is retried** by systemd every 10 minutes, at most 4 attempts, because a run made up for at boot can start before the network is up. Failures aren't reported on Telegram: no message on a Monday means something is wrong.
+- **A user unit** next to `singledev-stats`, with its own Telegram file, so the figures job never sees the bot token.
+
 ## Fonts
 
 IBM Plex Sans and IBM Plex Serif, self-hosted as Latin-subset woff2 in `docs/fonts/` (from Fontsource 5.3.0, SIL Open Font License, see `docs/fonts/OFL.txt`). No requests go to Google Fonts.

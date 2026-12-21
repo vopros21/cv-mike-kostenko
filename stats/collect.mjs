@@ -56,13 +56,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import { DAY_MS, UPTIME_DAYS, uptimeOf, systemUptime, shownUptime } from './uptime.mjs';
+import { SOURCE_TIMEOUT_MS, fetchWithTimeout, cloudflareGraphQL } from './cloudflare.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_OUT = path.join(here, '..', 'docs', 'data', 'live.json');
 const DEFAULT_HTML = path.join(here, '..', 'docs', 'index.html');
 const DEFAULT_CHECKS = path.join(here, '..', 'docs', 'data', 'checks.json');
 const CHECKS_KEEP_DAYS = 35;
-const SOURCE_TIMEOUT_MS = 15_000;
 // "Now" for the run: the PNCT window, the check row and the uptime windows. --now <ISO>
 // overrides it, for testing only.
 const nowArg = process.argv.indexOf('--now');
@@ -75,27 +75,6 @@ const checkTime = () => (NOW_GIVEN ? NOW : new Date()).toISOString();
 // ---------- helpers ----------
 
 const execFileP = promisify(execFile);
-
-/** fetch() with a timeout; throws on non-2xx. */
-async function fetchWithTimeout(url, options = {}, timeoutMs = SOURCE_TIMEOUT_MS) {
-  const res = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  return res;
-}
-
-/** Runs a query against the Cloudflare GraphQL Analytics API. Needs CF_API_TOKEN (Account Analytics: Read). */
-async function cloudflareGraphQL(query, variables) {
-  const token = process.env.CF_API_TOKEN;
-  if (!token) throw new Error('CF_API_TOKEN is not set');
-  const res = await fetchWithTimeout('https://api.cloudflare.com/client/v4/graphql', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables }),
-  });
-  const json = await res.json();
-  if (json.errors?.length) throw new Error(`Cloudflare GraphQL: ${json.errors.map(e => e.message).join('; ')}`);
-  return json.data;
-}
 
 /** Runs one read-only query as the cv_stats role over the local socket; returns psql's unaligned output. */
 async function psqlCvStats(sql) {
