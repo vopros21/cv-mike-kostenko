@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T00:04:27.918Z",
+  "generatedAt": "2026-12-21T14:18:08.242Z",
   "metrics": [
     {
       "id": "prazo_active_users",
@@ -8,7 +8,7 @@
       "sentence": "Prazo is reminding {value} people about Portuguese deadlines.",
       "sentenceOne": "Prazo is reminding {value} person about Portuguese deadlines.",
       "figure": "Reminding {value} people",
-      "asOf": "2026-12-21T00:04:27.918Z",
+      "asOf": "2026-12-21T14:18:08.242Z",
       "public": true,
       "minPublic": 10
     },
@@ -63,7 +63,7 @@
       "sentence": "The idea engine has indexed {value} documents.",
       "figure": "{value} documents indexed",
       "hero": false,
-      "asOf": "2026-12-21T14:16:13.000Z",
+      "asOf": "2026-12-21T14:18:08.242Z",
       "public": true,
       "minPublic": 500
     },
@@ -75,7 +75,7 @@
       "figure": "{value} first steps completed",
       "hero": false,
       "replaces": "kb_docs_indexed",
-      "asOf": "2026-12-21T14:16:13.000Z",
+      "asOf": "2026-12-21T14:18:08.242Z",
       "public": true,
       "minPublic": 25
     },
@@ -98,7 +98,7 @@
       "sentenceAfter": "My public systems passed {value}% of their health checks.",
       "period": "30d",
       "hero": false,
-      "asOf": "2026-12-21T00:04:27.918Z",
+      "asOf": "2026-12-21T14:18:08.242Z",
       "public": true
     },
     {
@@ -122,7 +122,7 @@
     {
       "id": "prazo",
       "status": "running",
-      "checkedAt": "2026-12-21T00:04:28.344Z",
+      "checkedAt": "2026-12-21T14:18:08.671Z",
       "uptime": {
         "pct": 100,
         "days": 30
@@ -131,16 +131,16 @@
     {
       "id": "pnct",
       "status": "running",
-      "checkedAt": "2026-12-21T00:04:28.847Z",
+      "checkedAt": "2026-12-21T14:18:08.881Z",
       "uptime": {
-        "pct": 99.1,
+        "pct": 99.2,
         "days": 30
       }
     },
     {
       "id": "statsnap",
       "status": "running",
-      "checkedAt": "2026-12-21T00:04:28.806Z",
+      "checkedAt": "2026-12-21T14:18:08.911Z",
       "uptime": {
         "pct": 100,
         "days": 17
