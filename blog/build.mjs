@@ -2,8 +2,11 @@
 // Usage: cd blog && npm i && npm run build
 //
 // docs/blog/ is regenerated from scratch on every build. Outside it, only the
-// <!-- blog:start --> ... <!-- blog:end --> section of docs/llms.txt and the writing:* and
-// writing-nav:* marker blocks of docs/index.html are touched.
+// <!-- blog:start --> ... <!-- blog:end --> section of docs/llms.txt, the writing:* and
+// writing-nav:* marker blocks of docs/index.html, and the <!--blog:NAME-->...<!--/blog:NAME-->
+// marker pairs of every other page in docs/ (outside docs/blog/) are touched.
+// With no published post, every link to the blog (the "Writing" nav and footer links, the RSS
+// links) is left out; /blog/ itself stays reachable by URL. The first published post brings them back.
 // Output is deterministic (no build timestamps), so rebuilding without changes gives no diff.
 import { readdir, readFile, writeFile, mkdir, rm, cp, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +45,8 @@ const readingTime = md => {
   const words = md.replace(/```[\s\S]*?```/g, m => m.replace(/[^\s\w]/g, ' ')).split(/\s+/).filter(w => /\w/.test(w)).length;
   return Math.max(1, Math.round(words / 200));
 };
+
+const exists = async p => { try { await stat(p); return true; } catch { return false; } };
 
 async function isFile(p) { try { return (await stat(p)).isFile(); } catch { return false; } }
 
@@ -123,7 +128,7 @@ async function imageRefs(post) {
 }
 
 // ---------- page shell (same as docs/projects/*.html) ----------
-function shell({ title, description, canonical, ogType, body }) {
+function shell({ title, description, canonical, ogType, body, rss }) {
   return `<!DOCTYPE html>
 <html lang="en">
 
@@ -139,8 +144,7 @@ function shell({ title, description, canonical, ogType, body }) {
     <meta property="og:url" content="${canonical}">
     <meta property="og:image" content="${OG_IMAGE}">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="alternate" type="application/rss+xml" title="Mike Kostenko — Blog" href="${BLOG_URL}feed.xml">
-    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+${rss ? `    <link rel="alternate" type="application/rss+xml" title="Mike Kostenko — Blog" href="${BLOG_URL}feed.xml">\n` : ''}    <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../styles.css">
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
 </head>
@@ -167,7 +171,7 @@ ${body}
 
     <footer class="foot">
         <div class="container">
-            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>, <a href="feed.xml">RSS</a>.</p>
+            <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>${rss ? ', <a href="feed.xml">RSS</a>' : ''}.</p>
         </div>
     </footer>
 </body>
@@ -183,7 +187,7 @@ const metaLine = (p, extra = []) => [
   ...extra,
 ].join(', ');
 
-const EMPTY = 'Nothing published yet. New posts will show up here and in the <a href="feed.xml">RSS feed</a>.';
+const EMPTY = 'Nothing published yet. New posts will show up here.';
 
 function indexPage(posts) {
   const items = posts.map(p => `            <li>
@@ -199,10 +203,11 @@ function indexPage(posts) {
     description: 'Posts by Mike Kostenko, Java Software Engineer in Porto: software engineering and life.',
     canonical: BLOG_URL,
     ogType: 'website',
+    rss: posts.length > 0,
     body: `        <header class="page-head">
             <h1>Writing</h1>
-            <p class="sub">Notes on software engineering and life in Porto.</p>
-            <p class="meta">Also as an <a href="feed.xml">RSS feed</a>.</p>
+            <p class="sub">Notes on software engineering and life in Porto.</p>${posts.length ? `
+            <p class="meta">Also as an <a href="feed.xml">RSS feed</a>.</p>` : ''}
         </header>
 ${list}`,
   });
@@ -218,6 +223,7 @@ function postPage(post, newer, older) {
     description: post.summary,
     canonical: `${BLOG_URL}${post.slug}.html`,
     ogType: 'article',
+    rss: true,
     body: `        <header class="page-head">
             <p class="crumb"><a href="./">Writing</a></p>
             <h1>${escapeHtml(post.title)}</h1>
@@ -239,7 +245,7 @@ function replaceBetween(html, start, end, block) {
   return html.slice(0, html.indexOf(start) + start.length) + `\n${block}` + html.slice(html.indexOf(end));
 }
 
-async function updateHomepage(posts) {
+function homepage(html, posts) {
   const latest = posts.slice(0, 3);
   const nav = latest.length ? '                    <li><a href="#writing">Writing</a></li>\n' : '';
   const section = latest.length ? `        <section class="section" id="writing" aria-labelledby="writing-title">
@@ -260,10 +266,50 @@ ${latest.map(p => `                    <li>
             </div>
         </section>
 ` : '';
-  let html = await readFile(HOME, 'utf8');
   html = replaceBetween(html, '<!-- writing-nav:start (generated by blog/build.mjs) -->', '<!-- writing-nav:end -->', nav);
-  html = replaceBetween(html, '<!-- writing:start (generated by blog/build.mjs) -->', '<!-- writing:end -->', section);
-  await writeFile(HOME, html);
+  return replaceBetween(html, '<!-- writing:start (generated by blog/build.mjs) -->', '<!-- writing:end -->', section);
+}
+
+// Every other page in docs/: the marker pairs below, kept in the page in both states and filled
+// only while at least one post is published. p = the relative path from the page to docs/.
+const BLOG_LINKS = {
+  nav: p => `<li><a href="${p}blog/">Writing</a></li>`,
+  foot: p => `, <a href="${p}blog/">writing</a>`,
+  'rss-head': () => `<link rel="alternate" type="application/rss+xml" title="Mike Kostenko — Blog" href="${BLOG_URL}feed.xml">`,
+  'rss-foot': p => `, <a href="${p}blog/feed.xml">RSS</a>`,
+};
+const MARKER = /<!--blog:([a-z-]+)-->[\s\S]*?<!--\/blog:\1-->/g;
+
+async function htmlPages(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (p !== OUT) out.push(...await htmlPages(p)); }
+    else if (e.name.endsWith('.html')) out.push(p);
+  }
+  return out.sort();
+}
+
+/** The pages' new text, computed and checked before anything is written. Fails on an unknown
+ * marker, or on a link to the blog or its feed outside a marker (a page copied from an old
+ * template), which would otherwise point at an empty blog. */
+async function staticPages(posts) {
+  const pages = [];
+  for (const file of await htmlPages(DOCS)) {
+    const rel = path.relative(DOCS, file);
+    const prefix = '../'.repeat(rel.split(path.sep).length - 1);
+    const html = await readFile(file, 'utf8');
+    const next = (file === HOME ? homepage(html, posts) : html).replace(MARKER, (_, name) => {
+      if (!BLOG_LINKS[name]) fail(`docs/${rel}: unknown marker <!--blog:${name}-->`);
+      return `<!--blog:${name}-->${posts.length ? BLOG_LINKS[name](prefix) : ''}<!--/blog:${name}-->`;
+    });
+    const outside = next.replace(MARKER, '')
+      .replace(/<!-- writing(-nav)?:start[\s\S]*?<!-- writing\1:end -->/g, '');
+    const stray = outside.match(/(?:href|src)="[^"]*(?:\bblog\/|feed\.xml)[^"]*"/);
+    if (stray) fail(`docs/${rel}: ${stray[0]} outside a <!--blog:...--> marker; wrap it (see BLOG_LINKS in blog/build.mjs)`);
+    if (next !== html) pages.push([file, next]);
+  }
+  return pages;
 }
 
 const postMarkdown = p => `# ${p.title}\n\n${formatDate(p.date)}\n\n${p.body.trim()}\n`;
@@ -311,6 +357,7 @@ async function updateLlms(posts) {
 
 try {
   const posts = await loadPosts();          // validates posts and image references before touching docs/
+  const pages = await staticPages(posts);   // and every page's blog links
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
 
@@ -329,7 +376,7 @@ try {
   }
   await writeFile(path.join(OUT, 'feed.xml'), feed(posts));
   await updateLlms(posts);
-  await updateHomepage(posts);
+  for (const [file, text] of pages) await writeFile(file, text);
 
   console.log(`docs/blog/ written: ${posts.length} post(s)${posts.length ? ' — ' + posts.map(p => p.slug).join(', ') : ''}, ${images.length} image(s)`);
 } catch (e) {

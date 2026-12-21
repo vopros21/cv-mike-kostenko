@@ -17,7 +17,7 @@ Public CV: work experience, areas of interests, pet projects.
 2. Build: `cd blog && npm i && npm run build`. This regenerates `docs/blog/` (index, post pages, `.md` copies, `feed.xml`) and the Blog section of `docs/llms.txt`.
 3. Commit the post and the `docs/` changes. GitHub Pages serves `docs/` as is; there is no CI.
 
-The build also regenerates the homepage's Writing section (latest three posts) and its "Writing" nav link, between the `writing:*` and `writing-nav:*` markers in `docs/index.html`. With no published posts, both are left out; the blog index page always exists.
+The build also regenerates the homepage's Writing section (latest three posts) and its "Writing" nav link, between the `writing:*` and `writing-nav:*` markers in `docs/index.html`, and every other link to the blog on every page in `docs/` (outside `docs/blog/`): the pairs `<!--blog:nav-->…<!--/blog:nav-->` (the "Writing" nav link), `blog:foot` (the footer's "writing" link), `blog:rss-head` and `blog:rss-foot` (the RSS links). The markers stay in the page; their content comes from `BLOG_LINKS` in `blog/build.mjs`, with the relative path for the page's folder. With no published posts all of these are left out, and so are the blog pages' own RSS links. `/blog/` and `feed.xml` still exist, reachable by URL. The first published post brings every link back. A new page must keep the markers (copy them from an existing project page): the build fails if a page links to the blog or its feed outside a marker.
 
 ## Live figures ("Right now", project cards, uptime on project pages)
 
