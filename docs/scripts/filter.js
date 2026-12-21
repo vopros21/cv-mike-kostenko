@@ -1,11 +1,13 @@
 // Project filters on the homepage ("Things I've built"). Without JavaScript the buttons stay
 // hidden and every card shows. Each card lists its areas in data-tags; a button with
 // aria-pressed="true" is the active filter, and the result count is announced (role="status").
+// With the Java filter on, the same status line adds "Java is also my day job: see Work."
 (function () {
   'use strict';
 
   var bar = document.getElementById('filters');
   var count = document.getElementById('filter-count');
+  var javaNote = document.getElementById('java-note');
   var cards = Array.prototype.slice.call(document.querySelectorAll('#projects > .card'));
   if (!bar || !count || !cards.length) return;
   var buttons = Array.prototype.slice.call(bar.querySelectorAll('button[data-filter]'));
@@ -23,7 +25,8 @@
     });
     var noun = shown === 1 ? ' project' : ' projects';
     count.textContent = filter === 'all' ? 'All ' + shown + noun
-      : shown + noun + ' of ' + cards.length;
+      : shown + noun + ' of ' + cards.length + '.';
+    if (javaNote) javaNote.hidden = filter !== 'java';
   }
 
   buttons.forEach(function (b) {

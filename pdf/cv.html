@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Mike Kostenko - Java Software Engineer - CV</title>
+<title>Mike Kostenko - Software Engineer (Java) - CV</title>
 <style>
   /* Single column so every text extractor reads it in order: header, Summary, Work Experience, Projects,
      Skills, Certifications, Education, Languages. (Two columns interleave in pdftotext.)
@@ -107,14 +107,14 @@
 
   <header class="head">
     <h1>Mike Kostenko</h1>
-    <p class="role">Java Software Engineer (Backend, Fintech)</p>
+    <p class="role">Software Engineer (Java, Backend, Fintech)</p>
     <p class="contacts"><a href="mailto:contact@singledev.eu">contact@singledev.eu</a><span class="sep"> · </span><span>+351 913 602 401</span><span class="sep"> · </span><a href="https://www.linkedin.com/in/mike-kostenko">linkedin.com/in/mike-kostenko</a><span class="sep"> · </span><a href="https://github.com/vopros21">github.com/vopros21</a><span class="sep"> · </span><a href="https://singledev.eu">singledev.eu</a><span class="sep"> · </span><span>Porto, Portugal</span><span class="sep"> · </span><span>EU work authorisation</span></p>
   </header>
 
   <main class="main">
     <section>
       <h2>Summary</h2>
-      <p>Java Software Engineer with 3+ years of backend and desktop development and 8 years in fintech at Devexperts (including 4+ years in QA). Oracle Certified Professional, Java SE 21. Core stack: Java 21, Spring, SQL/PostgreSQL, JUnit 5, Mockito, Swing, Git, CI/CD (GitHub Actions). Strong in testing, test performance and code review. Seeking senior backend roles, remote within the EU.</p>
+      <p>Software engineer with Java as the professional core: 3+ years of Java backend and desktop development and 8 years in fintech at Devexperts (including 4+ years in QA). Also builds and runs own backend services, data pipelines and LLM features end to end. Oracle Certified Professional, Java SE 21. Core stack: Java 21, Spring, SQL/PostgreSQL, JUnit 5, Mockito, Swing, Git, CI/CD (GitHub Actions). Strong in testing, test performance and code review. Seeking senior software engineering roles, ideally backend with Java at the core, remote within the EU.</p>
     </section>
 
     <section>
@@ -163,6 +163,14 @@
       <div class="project">
         <h3><a href="https://singledev.eu/projects/stat-snapshot.html">Stat snapshot</a> <span class="meta">| Data archive | 2026 – Present |</span> <span class="tech">Python, PostgreSQL, systemd, Raspberry Pi</span></h3>
         <p>Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.</p>
+      </div>
+      <div class="project">
+        <h3><a href="https://singledev.eu/#systems">Family assistant, kitchen stock tracker and web archive</a> <span class="meta">| Home system | 2026 – Present |</span> <span class="tech">Python, SQLite, FastAPI, DeepSeek API, Raspberry Pi</span></h3>
+        <p>Three connected services: a kitchen stock tracker that reads receipts with plain rules and flags what is running low; a family Telegram bot that ranks dinners by plain arithmetic and asks an LLM only for recipes (cache first, monthly budget cap); a multi-user web archive with search, tags and a web view, read by the family bot with read-only access.</p>
+      </div>
+      <div class="project">
+        <h3><a href="https://singledev.eu/projects/router-dashboard.html">Router dashboard</a> <span class="meta">| Web app | 2026 – Present |</span> <span class="tech">Java 21, Spring Boot 3</span></h3>
+        <p>Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.</p>
       </div>
     </section>
   </main>

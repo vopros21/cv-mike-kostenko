@@ -1,6 +1,6 @@
 # Mike Kostenko – Software Engineer (Java)
 
-> Software engineer in Porto, Portugal, with Java as the professional core: 8 years in fintech at Devexperts (4+ in QA, then Java development on a large Java and Swing trading platform). Oracle Certified Professional (OCP), Java SE 21. Also builds and runs his own backend services, data pipelines, LLM features, a web map and firmware. Looking for senior software engineering roles, ideally backend with Java at the core, remote within the EU. Contact: contact@singledev.eu
+> Software engineer in Porto, Portugal. Java is the professional core: 8 years in fintech at Devexperts (4+ in QA, then Java development on a large Java and Swing trading platform). Oracle Certified Professional (OCP), Java SE 21. Also builds and runs his own backend services, data pipelines, LLM features, a web map and firmware. Looking for senior software engineering roles, ideally backend with Java at the core, remote within the EU. Contact: contact@singledev.eu
 
 ## CV
 
@@ -11,10 +11,10 @@
 ## Projects
 
 - One connected home system: three services that work together.
-  - [Grocery ledger](https://singledev.eu/projects/grocery-ledger.html): parses Continente and Lidl receipts into line items with plain rules, no AI, and syncs the purchases hourly to the family assistant (Python, pdfplumber, Flask, launchd)
+  - [Kitchen stock tracker](https://singledev.eu/projects/kitchen-stock-tracker.html): a memory for the kitchen; reads Continente and Lidl receipts with plain rules, no AI, estimates how fast each product is used, flags what is running low, suggests bulk-buy amounts and shows price history; syncs purchases hourly to the family assistant (Python, pdfplumber, Flask, launchd)
   - [Family assistant](https://singledev.eu/projects/family-assistant.html): private Telegram bot with two jobs: dinners (pantry estimate, meals ranked by plain arithmetic, an LLM only for recipes, cache first, with a monthly budget cap) and payment reminders private to each person; reads saved dishes from the web archive with read-only access (Python, python-telegram-bot, SQLite, DeepSeek API, whisper.cpp, Tesseract, Raspberry Pi)
   - [Web archive and media bot](https://singledev.eu/projects/tig-resender.html): multi-user Telegram bot for a small allow-list; saves pages, posts and videos in full, with full-text search, tags, a web view and a weekly digest, each user seeing only their own items; also sends back videos up to 2 GB through a self-built local Telegram Bot API server (Python, SQLite FTS5, FastAPI, htmx, Playwright, yt-dlp, ffmpeg, Raspberry Pi)
-  - Design decision: family data (meals, payments) lives in its own bot, separate from the archive service that people outside the family use
+  - Design decision: family data (meals and payments) lives in its own bot, apart from the archive service that people outside the family use; the family bot reads the archive only to find saved dishes, read-only
 - [Prazo](https://singledev.eu/projects/prazo.html): Telegram bot reminding people in Portugal of official deadlines — car tax (IUC), inspection (IPO), property tax (IMI), IRS and e-fatura (Java 21, Spring Boot, PostgreSQL, Flyway, Telegram Bot API, self-hosted on a Raspberry Pi); live at https://t.me/prazo_pt_bot
 - [PNCT Territories Map](https://singledev.eu/projects/pnct.html): interactive map of Portugal's PNCT-eligible territories with Idealista property-search links (TypeScript, MapLibre GL, Vite, Python data pipeline, Playwright, Cloudflare Pages); live at https://pnct.singledev.eu, source at https://github.com/singledev-eu/pnct-map
 - [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html): daily archive of official statistics (Eurostat, INE Portugal, Banco de Portugal) that flags silent revisions of past values (Python, PostgreSQL, systemd, OpenTimestamps, restic, self-hosted on a Raspberry Pi, encrypted off-site copy on Cloudflare R2); live at https://stats.singledev.eu, data at https://github.com/singledev-eu/stat-snapshot-data; each night's digest of every check is timestamped in Bitcoin with OpenTimestamps, proofs at https://github.com/singledev-eu/stat-snapshot-data/tree/main/digests

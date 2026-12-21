@@ -17,7 +17,8 @@
 // Prazo is read with psql as the role cv_stats over the local socket (PRAZO_DB_ROLE, PRAZO_DB,
 // PRAZO_UNIT override the defaults cv_stats, prazo, prazo.service). The home-system counts come
 // from the counts-only file written by stats/exporter (COUNTS_FILE, default
-// /var/lib/singledev-counts/counts.json); the family archive figure from stats/family-archive.json.
+// /var/lib/singledev-counts/counts.json); the dated, hand-counted figures from
+// stats/family-archive.json and stats/kitchen-stock.json.
 //
 // After writing the JSON it rewrites:
 //   - in index.html, the <!-- live:start --> ... <!-- live:end --> region: the "Right now"
@@ -204,16 +205,20 @@ const fromCounts = key => async () => {
   return { value: v, asOf: c.generatedAt };
 };
 
-const FAMILY_FILE = path.join(here, 'family-archive.json');
-
-async function familyArchivePeople() {
-  // People shown on the private family archive site, counted by hand from a build and dated in
-  // stats/family-archive.json (people hidden from the site have no page and don't count).
-  const j = JSON.parse(await readFile(FAMILY_FILE, 'utf8'));
-  if (!Number.isInteger(j.people) || j.people < 0) throw new Error(`${FAMILY_FILE}: "people" must be a whole number`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(j.asOf ?? '')) throw new Error(`${FAMILY_FILE}: "asOf" must be YYYY-MM-DD`);
-  return { value: j.people, asOf: `${j.asOf}T00:00:00.000Z` };
-}
+/** A source that reads a dated, hand-counted value from a small JSON file in stats/:
+ * {"<key>": n, "asOf": "YYYY-MM-DD", "counted": "how"}. */
+const fromDatedFile = (name, key) => async () => {
+  const file = path.join(here, name);
+  const j = JSON.parse(await readFile(file, 'utf8'));
+  if (!Number.isInteger(j[key]) || j[key] < 0) throw new Error(`${file}: "${key}" must be a whole number`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(j.asOf ?? '')) throw new Error(`${file}: "asOf" must be YYYY-MM-DD`);
+  return { value: j[key], asOf: `${j.asOf}T00:00:00.000Z` };
+};
+// People shown on the private family archive site (people hidden from the site have no page).
+const familyArchivePeople = fromDatedFile('family-archive.json', 'people');
+// Products the kitchen stock tracker has enough history for (enough_history in its
+// compute_product_stats(): bought on 2+ distinct dates at least 14 days apart).
+const recurringProductsTracked = fromDatedFile('kitchen-stock.json', 'products');
 
 async function parkingActiveUsers() {
   // Not collected: the Pi can't reach the company network. Private metric ("public": false)
@@ -288,9 +293,10 @@ const METRICS = [
     sentence: 'The PNCT map had {value} visitors in the last 30 days.',
     sentenceOne: 'The PNCT map had {value} visitor in the last 30 days.',
     figure: '{value} visitors in the last 30 days' },
-  { id: 'grocery_items_parsed', system: 'home', public: true, minPublic: 1000, source: fromCounts('grocery_items_parsed'),
-    sentence: 'My grocery ledger has parsed {value} items from receipts.',
-    figure: '{value} grocery items parsed' },
+  { id: 'recurring_products_tracked', system: 'home', public: true, hero: false, static: true, minPublic: 100,
+    source: recurringProductsTracked,
+    sentence: 'The kitchen stock tracker follows {value} recurring products.',
+    figure: '{value} recurring products tracked, as of {date}' },
   { id: 'archive_items_saved', system: 'home', public: true, minPublic: 200, source: fromCounts('archive_items_saved'),
     sentence: 'My web archive holds {value} items I saved.',
     figure: '{value} items I saved' },

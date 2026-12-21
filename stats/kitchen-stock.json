@@ -1,0 +1,5 @@
+{
+  "products": 189,
+  "asOf": "2026-12-21",
+  "counted": "Products with enough_history true in the kitchen stock tracker's compute_product_stats() (bought on at least 2 distinct dates, at least 14 days apart), counted on 2026-12-21. Update by hand: recount and set asOf to the day of the count."
+}

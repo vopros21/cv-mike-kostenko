@@ -178,7 +178,8 @@ a:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 }
 .filters button:hover { color: var(--ink); border-color: var(--muted); }
 .filters button[aria-pressed="true"] { color: var(--page); background: var(--ink); border-color: var(--ink); }
-.filter-count { margin-left: 0.5rem; font-size: var(--fs-15); color: var(--muted); }
+.filter-status { margin-left: 0.5rem; font-size: var(--fs-15); color: var(--muted); }
+.java-note a { color: var(--ink); }
 
 .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; }
 .card { display: flex; flex-direction: column; padding: 1.25rem 1.375rem; border: 1px solid var(--line); border-radius: 6px; }

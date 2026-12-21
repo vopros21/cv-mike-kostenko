@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grocery ledger — Mike Kostenko</title>
-    <meta name="description" content="Grocery ledger: parses Continente and Lidl receipts into line items with plain rules, no AI.">
+    <title>Kitchen stock tracker — Mike Kostenko</title>
+    <meta name="description" content="Kitchen stock tracker: a memory for the kitchen that reads Continente and Lidl receipts with plain rules, no AI, and shows what is probably running low.">
     <meta property="og:image" content="https://singledev.eu/images/og.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="../fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,19 +32,20 @@
     <main id="main" class="page container">
         <header class="page-head">
             <p class="crumb"><a href="../#systems">Things I've built</a></p>
-            <h1>Grocery ledger</h1>
-            <p class="sub">Receipts in, line items out</p>
+            <h1>Kitchen stock tracker</h1>
+            <p class="sub">A memory for the kitchen</p>
             <p class="meta">Local tool with an hourly sync, July 2026 to present. Private. Part of <a href="../#systems">one connected home system</a> with the <a href="family-assistant.html">family assistant</a> and the <a href="tig-resender.html">web archive</a>.</p>
         </header>
         <div class="body">
             <h2>Overview</h2>
-            <p>Drop a Continente or Lidl receipt into a folder, as a PDF or a screenshot of an app receipt, and a watcher parses it into line items: date, store, section, name, quantity, weight, unit price, amount paid, discount and VAT band. A small local web page shows each receipt for review, where the weight of anything sold by weight is filled in, and confirmed items are appended to a flat CSV for analysis.</p>
+            <p>A memory for the kitchen. It shows what is probably running low, so nobody has to remember it in the shop, and which recurring products are worth stocking up on when they are discounted. It learns all of this from the receipts.</p>
 
-            <h2>How it parses</h2>
-            <p>Plain rules, no AI: one parser per store, with regular expressions for each receipt layout, Continente's sections and Lidl's different line format and promotions included. Screenshots are first turned into text with the Mac's built-in text recognition (no extra install), then go through the same rules.</p>
+            <h2>How it works</h2>
+            <p>Receipts from Continente and Lidl, as PDFs or screenshots of app receipts, are read with plain rules, no AI: one parser per store, with regular expressions for each receipt layout. Screenshots are first turned into text with the Mac's built-in text recognition. Each receipt is reviewed on a small local web page before its lines are saved.</p>
+            <p>From the purchases it estimates how fast each product is used, as a rolling average over the last months, once a product has been bought on at least two different days two weeks apart. A product counts as running low when the time since its last purchase is longer than its usual gap between purchases. For products worth keeping in stock it suggests a bulk-buy amount for the next couple of months, and every product has its price history.</p>
 
             <h2>Sync to the family assistant</h2>
-            <p>Every hour a launchd job sends the purchases to the <a href="family-assistant.html">family assistant</a> on the Raspberry Pi: date, item name, category, quantity and weight, nothing else. Only the difference since the last confirmed sync goes out, requests and answers are signed with a shared secret that is never sent, and the sync saves its state only when the bot's total equals the ledger's. If the Pi can't be reached, it tries again an hour later.</p>
+            <p>Every hour a launchd job sends the purchases to the <a href="family-assistant.html">family assistant</a> on the Raspberry Pi: date, item name, category, quantity and weight, nothing else. Only the difference since the last confirmed sync goes out, requests and answers are signed with a shared secret that is never sent, and the sync saves its state only when the bot's total equals the tracker's. If the Pi can't be reached, it tries again an hour later.</p>
 
             <h2>Tech stack</h2>
             <p>Python, pdfplumber, Flask, macOS text recognition, launchd.</p>

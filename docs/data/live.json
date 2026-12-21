@@ -7,6 +7,7 @@
       "value": 1,
       "sentence": "Prazo is reminding {value} people about Portuguese deadlines.",
       "sentenceOne": "Prazo is reminding {value} person about Portuguese deadlines.",
+      "figure": "Reminding {value} people",
       "asOf": "2026-12-21T00:04:27.918Z",
       "public": true,
       "minPublic": 10
@@ -18,9 +19,53 @@
       "sentence": "The PNCT map had {value} visitors in the last 30 days.",
       "sentenceOne": "The PNCT map had {value} visitor in the last 30 days.",
       "period": "30d",
+      "figure": "{value} visitors in the last 30 days",
       "asOf": "2026-12-21T00:00:00.000Z",
       "public": true,
       "minPublic": 100
+    },
+    {
+      "id": "recurring_products_tracked",
+      "system": "home",
+      "value": 189,
+      "sentence": "The kitchen stock tracker follows {value} recurring products.",
+      "figure": "{value} recurring products tracked, as of {date}",
+      "hero": false,
+      "static": true,
+      "asOf": "2026-12-21T00:00:00.000Z",
+      "public": true,
+      "minPublic": 100
+    },
+    {
+      "id": "archive_items_saved",
+      "system": "home",
+      "value": 312,
+      "sentence": "My web archive holds {value} items I saved.",
+      "figure": "{value} items I saved",
+      "asOf": "2026-12-21T13:28:16Z",
+      "public": true,
+      "minPublic": 200
+    },
+    {
+      "id": "meals_cooked",
+      "system": "home",
+      "value": 3,
+      "sentence": "The family assistant has helped cook {value} meals.",
+      "figure": "{value} meals cooked through it",
+      "asOf": "2026-12-21T13:28:16Z",
+      "public": true,
+      "minPublic": 30
+    },
+    {
+      "id": "family_archive_people",
+      "system": "family",
+      "value": 286,
+      "sentence": "The family archive has {value} people.",
+      "figure": "{value} people, as of {date}",
+      "hero": false,
+      "static": true,
+      "asOf": "2026-12-19T00:00:00.000Z",
+      "public": true
     },
     {
       "id": "uptime_30d",
@@ -29,6 +74,7 @@
       "sentence": "Over the last 30 days, {value}% of health checks on my public systems passed.",
       "sentenceAfter": "My public systems passed {value}% of their health checks.",
       "period": "30d",
+      "hero": false,
       "asOf": "2026-12-21T00:04:27.918Z",
       "public": true
     },
@@ -76,16 +122,6 @@
         "pct": 100,
         "days": 17
       }
-    },
-    {
-      "id": "parking",
-      "status": "internal",
-      "checkedAt": null
-    },
-    {
-      "id": "hubithab",
-      "status": "development",
-      "checkedAt": null
     }
   ]
 }

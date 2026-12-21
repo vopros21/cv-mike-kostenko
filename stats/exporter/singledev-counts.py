@@ -7,7 +7,7 @@ counts, and writes /var/lib/singledev-counts/counts.json (0644) for stats/collec
 as mike:
 
     {"generatedAt": "2026-12-21T05:45:00Z",
-     "counts": {"archive_items_saved": 312, "grocery_items_parsed": 1678, "meals_cooked": 3}}
+     "counts": {"archive_items_saved": 312, "meals_cooked": 3}}
 
 Only numbers leave the databases: no names, ids, titles, dates or amounts. A count that fails is
 null (the site then shows nothing for it) and the error goes to the journal; the file is still
@@ -19,9 +19,6 @@ written. Nothing is ever written to the databases.
 Definitions (see README, "Live figures"):
   archive_items_saved   items in tig.db saved by the owner (OWNER_ID in the video bot's config),
                         not in the trash; other users' items are never counted
-  grocery_items_parsed  purchases in family.db: one row per receipt line from the grocery
-                        ledger, whose sync refuses any state where this total differs from its
-                        items.csv
   meals_cooked          cook_events in family.db: meals marked as cooked in the family assistant
                         (an undone one is deleted, so it doesn't count)
 """
@@ -75,7 +72,6 @@ def owner_id() -> int:
 COUNTS = {
     "archive_items_saved": lambda: scalar(
         TIG_DB, "SELECT COUNT(*) FROM items WHERE user_id = ? AND deleted_at IS NULL", (owner_id(),)),
-    "grocery_items_parsed": lambda: scalar(FAMILY_DB, "SELECT COUNT(*) FROM purchases"),
     "meals_cooked": lambda: scalar(FAMILY_DB, "SELECT COUNT(*) FROM cook_events"),
 }
 
