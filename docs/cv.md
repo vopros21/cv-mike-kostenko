@@ -39,22 +39,27 @@ Ensuring quality and reliability of a complex fintech platform through structure
 
 ## Projects
 
-### [PNCT Territories Map](https://singledev.eu/projects/pnct.html) | Web app | 2026 – Present | TypeScript, MapLibre GL, Vite, Python, Playwright, Cloudflare Pages
+### [Prazo](https://singledev.eu/projects/prazo.html) | Telegram bot | 2026 – Present | Java 21, Spring Boot, PostgreSQL, Flyway
 
-Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.
-
-### [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html) | Data archive | 2026 – Present | Python, PostgreSQL, systemd, Raspberry Pi
-
-Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
-Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.
-
-### [Family assistant, kitchen stock tracker and web archive](https://singledev.eu/#systems) | Home system | 2026 – Present | Python, SQLite, FastAPI, DeepSeek API, Raspberry Pi
-
-Three connected services: a kitchen stock tracker that reads receipts with plain rules and flags what is running low; a family Telegram bot that ranks dinners by plain arithmetic and asks an LLM only for recipes (cache first, monthly budget cap); a multi-user web archive with search, tags and a web view, read by the family bot with read-only access.
+Reminds people in Portugal of official deadlines; each year's rules live in YAML, reminders queue in PostgreSQL with retry.
 
 ### [Router dashboard](https://singledev.eu/projects/router-dashboard.html) | Web app | 2026 – Present | Java 21, Spring Boot 3
 
 Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.
+
+### [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html) | Data archive | 2026 – Present | Python, PostgreSQL, systemd, Raspberry Pi
+
+Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
+
+Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.
+
+### [One connected home system](https://singledev.eu/#systems) | Home system | 2026 – Present | Python, SQLite, FastAPI, DeepSeek API, Raspberry Pi
+
+Three connected services: a kitchen stock tracker that reads receipts with plain rules and flags what is running low; a family Telegram bot that ranks dinners by plain arithmetic and asks an LLM only for recipes (cache first, monthly budget cap); a multi-user web archive with search, tags and a web view, read by the family bot with read-only access.
+
+### [PNCT Territories Map](https://singledev.eu/projects/pnct.html) | Web app | 2026 – Present | TypeScript, MapLibre GL, Vite, Python, Playwright, Cloudflare Pages
+
+Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.
 
 ## Skills
 

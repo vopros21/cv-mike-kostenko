@@ -53,8 +53,8 @@
     border: 1px solid var(--line);
     display: grid; grid-template-columns: max-content 1fr; gap: 2mm 9mm;
   }
-  /* Skills and Certifications span the panel; the short Education and Languages share the last row */
-  .side > section:nth-child(-n+2) { grid-column: 1 / -1; }
+  /* Skills spans the panel; Certifications and Languages share the last row (Education is md-only) */
+  .side > section:first-child { grid-column: 1 / -1; }
 
   h2 {
     font-size: 10.2pt; font-weight: 700; color: var(--text);
@@ -89,6 +89,7 @@
   .project h3 { font-size: 9.6pt; margin: 0 0 0.6mm; }
   .project h3 .meta { font-weight: 500; color: var(--faint); font-size: 8.2pt; }
   .project p { margin: 0; color: var(--muted); }
+  .project h3 .desc { font-weight: 500; font-size: 8.2pt; color: var(--text); }
   .project h3 .tech { font-weight: 500; font-size: 8.2pt; color: var(--muted); }
 
   /* ---- Right column ---- */
@@ -99,6 +100,10 @@
   .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8mm; }
   .side li span { color: var(--muted); }
   .side .featured strong { color: var(--accent); }
+
+  /* md-only: in docs/cv.md (build-md.mjs) but not in the PDF. pdf-only: the reverse (build-md.mjs skips it). */
+  .md-only { display: none !important; }
+  .more { margin-left: 2mm; color: var(--muted); }
 
 </style>
 </head>
@@ -155,22 +160,27 @@
     </section>
 
     <section>
-      <h2>Projects</h2>
+      <h2>Projects</h2> <span class="more pdf-only">More projects: <a href="https://singledev.eu/#systems">singledev.eu</a></span>
       <div class="project">
+        <h3><a href="https://singledev.eu/projects/prazo.html">Prazo</a> <span class="meta">|<span class="md-only"> Telegram bot | 2026 – Present |</span></span><span class="desc pdf-only"> Telegram bot for official deadlines in Portugal |</span> <span class="tech">Java 21, Spring Boot, PostgreSQL, Flyway</span></h3>
+        <p class="md-only">Reminds people in Portugal of official deadlines; each year's rules live in YAML, reminders queue in PostgreSQL with retry.</p>
+      </div>
+      <div class="project">
+        <h3><a href="https://singledev.eu/projects/router-dashboard.html">Router dashboard</a> <span class="meta">|<span class="md-only"> Web app | 2026 – Present |</span></span><span class="desc pdf-only"> read-only, encrypted router protocol, lockout circuit breaker |</span> <span class="tech">Java 21, Spring Boot 3</span></h3>
+        <p class="md-only">Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.</p>
+      </div>
+      <div class="project">
+        <h3><a href="https://singledev.eu/projects/stat-snapshot.html">Stat snapshot</a> <span class="meta">|<span class="md-only"> Data archive | 2026 – Present |</span></span><span class="desc pdf-only"> flags silent revisions of official statistics |</span> <span class="tech">Python, PostgreSQL, systemd, Raspberry Pi</span></h3>
+        <p class="md-only">Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.</p>
+        <p class="md-only">Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.</p>
+      </div>
+      <div class="project md-only">
+        <h3><a href="https://singledev.eu/#systems">One connected home system</a> <span class="meta">|<span class="md-only"> Home system | 2026 – Present |</span></span><span class="desc pdf-only"> three services; an LLM only for recipes, with a budget cap |</span> <span class="tech">Python, SQLite, FastAPI, DeepSeek API, Raspberry Pi</span></h3>
+        <p class="md-only">Three connected services: a kitchen stock tracker that reads receipts with plain rules and flags what is running low; a family Telegram bot that ranks dinners by plain arithmetic and asks an LLM only for recipes (cache first, monthly budget cap); a multi-user web archive with search, tags and a web view, read by the family bot with read-only access.</p>
+      </div>
+      <div class="project md-only">
         <h3><a href="https://singledev.eu/projects/pnct.html">PNCT Territories Map</a> <span class="meta">| Web app | 2026 – Present |</span> <span class="tech">TypeScript, MapLibre GL, Vite, Python, Playwright, Cloudflare Pages</span></h3>
         <p>Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.</p>
-      </div>
-      <div class="project">
-        <h3><a href="https://singledev.eu/projects/stat-snapshot.html">Stat snapshot</a> <span class="meta">| Data archive | 2026 – Present |</span> <span class="tech">Python, PostgreSQL, systemd, Raspberry Pi</span></h3>
-        <p>Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.</p>
-      </div>
-      <div class="project">
-        <h3><a href="https://singledev.eu/#systems">Family assistant, kitchen stock tracker and web archive</a> <span class="meta">| Home system | 2026 – Present |</span> <span class="tech">Python, SQLite, FastAPI, DeepSeek API, Raspberry Pi</span></h3>
-        <p>Three connected services: a kitchen stock tracker that reads receipts with plain rules and flags what is running low; a family Telegram bot that ranks dinners by plain arithmetic and asks an LLM only for recipes (cache first, monthly budget cap); a multi-user web archive with search, tags and a web view, read by the family bot with read-only access.</p>
-      </div>
-      <div class="project">
-        <h3><a href="https://singledev.eu/projects/router-dashboard.html">Router dashboard</a> <span class="meta">| Web app | 2026 – Present |</span> <span class="tech">Java 21, Spring Boot 3</span></h3>
-        <p>Read-only home router dashboard: encrypted router protocol, lockout circuit breaker, outage and new-device alerts.</p>
       </div>
     </section>
   </main>
@@ -195,7 +205,7 @@
       </ul>
     </section>
 
-    <section>
+    <section class="md-only">
       <h2>Education</h2>
       <ul>
         <li><strong>Master's degree</strong> <span>– Rostov State University of Transport Communication</span></li>
