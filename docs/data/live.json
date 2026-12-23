@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T18:01:11.983Z",
+  "generatedAt": "2026-12-23T00:05:52.243Z",
   "metrics": [
     {
       "id": "prazo_active_users",
@@ -8,19 +8,19 @@
       "sentence": "Prazo is reminding {value} people about Portuguese deadlines.",
       "sentenceOne": "Prazo is reminding {value} person about Portuguese deadlines.",
       "figure": "Reminding {value} people",
-      "asOf": "2026-12-22T18:01:11.983Z",
+      "asOf": "2026-12-23T00:05:52.243Z",
       "public": true,
       "minPublic": 10
     },
     {
       "id": "pnct_visitors_30d",
       "system": "pnct",
-      "value": null,
+      "value": 1670,
       "sentence": "The PNCT map had {value} visitors in the last 30 days.",
       "sentenceOne": "The PNCT map had {value} visitor in the last 30 days.",
       "period": "30d",
       "figure": "{value} visitors in the last 30 days",
-      "asOf": null,
+      "asOf": "2026-12-23T00:00:00.000Z",
       "public": true,
       "minPublic": 100
     },
@@ -39,10 +39,10 @@
     {
       "id": "archive_items_saved",
       "system": "home",
-      "value": 320,
+      "value": 321,
       "sentence": "My web archive holds {value} items I saved.",
       "figure": "{value} items I saved",
-      "asOf": "2026-12-22T17:45:03Z",
+      "asOf": "2026-12-22T23:45:13Z",
       "public": true,
       "minPublic": 200
     },
@@ -52,18 +52,18 @@
       "value": 4,
       "sentence": "The family assistant has helped cook {value} meals.",
       "figure": "{value} meals cooked through it",
-      "asOf": "2026-12-22T17:45:03Z",
+      "asOf": "2026-12-22T23:45:13Z",
       "public": true,
       "minPublic": 30
     },
     {
       "id": "kb_docs_indexed",
       "system": "ideas",
-      "value": 1388,
+      "value": 1389,
       "sentence": "The idea engine has indexed {value} documents.",
       "figure": "{value} documents indexed",
       "hero": false,
-      "asOf": "2026-12-22T18:01:11.983Z",
+      "asOf": "2026-12-23T00:05:52.243Z",
       "public": true,
       "minPublic": 500
     },
@@ -75,7 +75,7 @@
       "figure": "{value} first steps completed",
       "hero": false,
       "replaces": "kb_docs_indexed",
-      "asOf": "2026-12-22T18:01:11.983Z",
+      "asOf": "2026-12-23T00:05:52.243Z",
       "public": true,
       "minPublic": 25
     },
@@ -98,7 +98,7 @@
       "sentenceAfter": "My public systems passed {value}% of their health checks.",
       "period": "30d",
       "hero": false,
-      "asOf": "2026-12-22T18:01:11.983Z",
+      "asOf": "2026-12-23T00:05:52.243Z",
       "public": true
     },
     {
@@ -122,7 +122,7 @@
     {
       "id": "prazo",
       "status": "running",
-      "checkedAt": "2026-12-22T18:01:12.629Z",
+      "checkedAt": "2026-12-23T00:05:52.671Z",
       "uptime": {
         "pct": 100,
         "days": 30
@@ -131,7 +131,7 @@
     {
       "id": "pnct",
       "status": "running",
-      "checkedAt": "2026-12-22T18:01:12.925Z",
+      "checkedAt": "2026-12-23T00:05:53.185Z",
       "uptime": {
         "pct": 99.2,
         "days": 30
@@ -140,10 +140,10 @@
     {
       "id": "statsnap",
       "status": "running",
-      "checkedAt": "2026-12-22T18:01:12.948Z",
+      "checkedAt": "2026-12-23T00:05:52.980Z",
       "uptime": {
         "pct": 100,
-        "days": 18
+        "days": 19
       }
     }
   ]
