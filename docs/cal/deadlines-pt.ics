@@ -1,0 +1,129 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//singledev.eu//Prazo deadlines//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Prazos fiscais Portugal
+X-WR-CALDESC:Datas gerais de IRS\, IMI\, IUC e e-fatura. Apenas prazos\, n
+ ão é aconselhamento fiscal. https://singledev.eu/calendar/pt/
+REFRESH-INTERVAL;VALUE=DURATION:P7D
+X-PUBLISHED-TTL:P7D
+BEGIN:VEVENT
+UID:deadline-pt-efatura-validation-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:e-fatura: último dia para validar faturas
+DESCRIPTION:Quem entrega a declaração de IRS. Faturas não validadas cont
+ am apenas como despesas gerais familiares.\n\nEstas são as datas gerais. 
+ O Prazo calcula as suas e avisa com antecedência: https://t.me/prazo_pt_b
+ ot?start=calendar-event\n\nFonte oficial: https://info.portaldasfinancas.g
+ ov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78b.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-irs-filing-2027-start@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:IRS: início da entrega da declaração
+DESCRIPTION:Quem entrega a declaração de IRS.\n\nEstas são as datas gera
+ is. O Prazo calcula as suas e avisa com antecedência: https://t.me/prazo_
+ pt_bot?start=calendar-event\n\nFonte oficial: https://info.portaldasfinanc
+ as.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs60.as
+ px
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-imi-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:IMI: 1.ª prestação
+DESCRIPTION:Quem tem imóveis.\n\nEstas são as datas gerais. O Prazo calcu
+ la as suas e avisa com antecedência: https://t.me/prazo_pt_bot?start=cale
+ ndar-event\n\nFonte oficial: https://info.portaldasfinancas.gov.pt/pt/info
+ rmacao_fiscal/codigos_tributarios/cimi/Pages/cimi120.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-irs-filing-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:IRS: último dia para entregar a declaração
+DESCRIPTION:Quem entrega a declaração de IRS.\n\nEstas são as datas gera
+ is. O Prazo calcula as suas e avisa com antecedência: https://t.me/prazo_
+ pt_bot?start=calendar-event\n\nFonte oficial: https://info.portaldasfinanc
+ as.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs60.as
+ px
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-iuc-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270802
+DTEND;VALUE=DATE:20270803
+SUMMARY:IUC: 1.ª prestação (total acima de 500 €)
+DESCRIPTION:Quem tem veículos e paga no total mais de 500 € de IUC por a
+ no. A data legal\, 31 de julho\, é um sábado.\n\nEstas são as datas ger
+ ais. O Prazo calcula as suas e avisa com antecedência: https://t.me/prazo
+ _pt_bot?start=calendar-event\n\nFonte oficial: https://diariodarepublica.p
+ t/dr/detalhe/decreto-lei/161-2026-1154275218
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-imi-2027-2@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:IMI: 2.ª prestação (acima de 500 €)
+DESCRIPTION:Quem tem imóveis e paga mais de 500 € de IMI por ano.\n\nEst
+ as são as datas gerais. O Prazo calcula as suas e avisa com antecedência
+ : https://t.me/prazo_pt_bot?start=calendar-event\n\nFonte oficial: https:/
+ /info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/ci
+ mi/Pages/cimi120.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-irs-payment-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:IRS: último dia para pagar
+DESCRIPTION:Só se a liquidação apurar imposto a pagar. Se a nota de liqu
+ idação tiver sido emitida depois de 31 de julho\, o prazo passa a ser 31
+  de dezembro.\n\nEstas são as datas gerais. O Prazo calcula as suas e avi
+ sa com antecedência: https://t.me/prazo_pt_bot?start=calendar-event\n\nFo
+ nte oficial: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/co
+ digos_tributarios/cirs_rep/Pages/irs97.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-iuc-2027-2@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20271102
+DTEND;VALUE=DATE:20271103
+SUMMARY:IUC: pagamento
+DESCRIPTION:Quem tem veículos: o valor total se for até 500 €\, ou a 2.
+ ª prestação se for superior a 500 €. A data legal\, 31 de outubro\, 
+ é um domingo e 1 de novembro é feriado.\n\nEstas são as datas gerais. O
+  Prazo calcula as suas e avisa com antecedência: https://t.me/prazo_pt_bo
+ t?start=calendar-event\n\nFonte oficial: https://diariodarepublica.pt/dr/d
+ etalhe/decreto-lei/161-2026-1154275218
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-pt-imi-2027-3@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20271130
+DTEND;VALUE=DATE:20271201
+SUMMARY:IMI: última prestação (acima de 100 €)
+DESCRIPTION:Quem tem imóveis e paga mais de 100 € de IMI por ano.\n\nEst
+ as são as datas gerais. O Prazo calcula as suas e avisa com antecedência
+ : https://t.me/prazo_pt_bot?start=calendar-event\n\nFonte oficial: https:/
+ /info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/ci
+ mi/Pages/cimi120.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

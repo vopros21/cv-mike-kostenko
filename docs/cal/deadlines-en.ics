@@ -1,0 +1,128 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//singledev.eu//Prazo deadlines//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Portugal tax deadlines
+X-WR-CALDESC:General dates for IRS\, IMI\, IUC and e-fatura. Deadlines only
+ \, not tax advice. https://singledev.eu/calendar/
+REFRESH-INTERVAL;VALUE=DURATION:P7D
+X-PUBLISHED-TTL:P7D
+BEGIN:VEVENT
+UID:deadline-en-efatura-validation-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:e-fatura: last day to validate invoices
+DESCRIPTION:Anyone filing IRS. Invoices left unvalidated only count as gene
+ ral family expenses (despesas gerais familiares).\n\nThese are the general
+  dates. Prazo works out yours and reminds you in advance: https://t.me/pra
+ zo_pt_bot?start=calendar-event\n\nOfficial source: https://info.portaldasf
+ inancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs
+ 78b.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-irs-filing-2027-start@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:IRS: filing opens
+DESCRIPTION:Anyone filing IRS.\n\nThese are the general dates. Prazo works 
+ out yours and reminds you in advance: https://t.me/prazo_pt_bot?start=cale
+ ndar-event\n\nOfficial source: https://info.portaldasfinancas.gov.pt/pt/in
+ formacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs60.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-imi-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:IMI: 1st payment
+DESCRIPTION:Property owners.\n\nThese are the general dates. Prazo works ou
+ t yours and reminds you in advance: https://t.me/prazo_pt_bot?start=calend
+ ar-event\n\nOfficial source: https://info.portaldasfinancas.gov.pt/pt/info
+ rmacao_fiscal/codigos_tributarios/cimi/Pages/cimi120.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-irs-filing-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:IRS: last day to file
+DESCRIPTION:Anyone filing IRS.\n\nThese are the general dates. Prazo works 
+ out yours and reminds you in advance: https://t.me/prazo_pt_bot?start=cale
+ ndar-event\n\nOfficial source: https://info.portaldasfinancas.gov.pt/pt/in
+ formacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs60.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-iuc-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270802
+DTEND;VALUE=DATE:20270803
+SUMMARY:IUC: 1st payment (total over €500)
+DESCRIPTION:Vehicle owners whose total IUC is over €500. The legal date\,
+  31 July\, is a Saturday.\n\nThese are the general dates. Prazo works out 
+ yours and reminds you in advance: https://t.me/prazo_pt_bot?start=calendar
+ -event\n\nOfficial source: https://diariodarepublica.pt/dr/detalhe/decreto
+ -lei/161-2026-1154275218
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-imi-2027-2@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:IMI: 2nd payment (over €500)
+DESCRIPTION:Property owners whose annual IMI is over €500.\n\nThese are t
+ he general dates. Prazo works out yours and reminds you in advance: https:
+ //t.me/prazo_pt_bot?start=calendar-event\n\nOfficial source: https://info.
+ portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pag
+ es/cimi120.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-irs-payment-2027-1@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:IRS: last day to pay
+DESCRIPTION:Only if the assessment shows tax to pay. If your assessment not
+ ice was issued after 31 July\, the deadline is 31 December instead.\n\nThe
+ se are the general dates. Prazo works out yours and reminds you in advance
+ : https://t.me/prazo_pt_bot?start=calendar-event\n\nOfficial source: https
+ ://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/
+ cirs_rep/Pages/irs97.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-iuc-2027-2@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20271102
+DTEND;VALUE=DATE:20271103
+SUMMARY:IUC: payment
+DESCRIPTION:Vehicle owners: the full amount up to €500\, or the 2nd payme
+ nt if over €500. The legal date\, 31 October\, is a Sunday and 1 Novembe
+ r is a holiday.\n\nThese are the general dates. Prazo works out yours and 
+ reminds you in advance: https://t.me/prazo_pt_bot?start=calendar-event\n\n
+ Official source: https://diariodarepublica.pt/dr/detalhe/decreto-lei/161-2
+ 026-1154275218
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline-en-imi-2027-3@singledev.eu
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20271130
+DTEND;VALUE=DATE:20271201
+SUMMARY:IMI: last payment (over €100)
+DESCRIPTION:Property owners whose annual IMI is over €100.\n\nThese are t
+ he general dates. Prazo works out yours and reminds you in advance: https:
+ //t.me/prazo_pt_bot?start=calendar-event\n\nOfficial source: https://info.
+ portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pag
+ es/cimi120.aspx
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
