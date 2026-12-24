@@ -1,14 +1,27 @@
 {
-  "generatedAt": "2026-12-24T12:04:29.200Z",
+  "generatedAt": "2026-12-24T13:57:54.397Z",
   "metrics": [
     {
-      "id": "prazo_active_users",
+      "id": "prazo_people_total",
       "system": "prazo",
-      "value": 1,
-      "sentence": "Prazo is reminding {value} people about Portuguese deadlines.",
-      "sentenceOne": "Prazo is reminding {value} person about Portuguese deadlines.",
-      "figure": "Reminding {value} people",
-      "asOf": "2026-12-24T12:04:29.200Z",
+      "value": 0,
+      "sentence": "{value} people have used Prazo.",
+      "figure": "{value} people have used it",
+      "figureOne": "{value} person has used it",
+      "datedAfterDays": 7,
+      "hero": false,
+      "asOf": "2026-12-24T13:57:55Z",
+      "public": true,
+      "minPublic": 1
+    },
+    {
+      "id": "prazo_active_30d",
+      "system": "prazo",
+      "value": 0,
+      "sentence": "Prazo was used by {value} people this month.",
+      "figure": "{value} active this month",
+      "datedAfterDays": 7,
+      "asOf": "2026-12-24T13:57:55Z",
       "public": true,
       "minPublic": 10
     },
@@ -59,11 +72,11 @@
     {
       "id": "kb_docs_indexed",
       "system": "ideas",
-      "value": 1406,
+      "value": 1411,
       "sentence": "The idea engine has indexed {value} documents.",
       "figure": "{value} documents indexed",
       "hero": false,
-      "asOf": "2026-12-24T12:04:29.200Z",
+      "asOf": "2026-12-24T13:57:54.397Z",
       "public": true,
       "minPublic": 500
     },
@@ -75,7 +88,7 @@
       "figure": "{value} first steps completed",
       "hero": false,
       "replaces": "kb_docs_indexed",
-      "asOf": "2026-12-24T12:04:29.200Z",
+      "asOf": "2026-12-24T13:57:54.397Z",
       "public": true,
       "minPublic": 25
     },
@@ -98,7 +111,7 @@
       "sentenceAfter": "My public systems passed {value}% of their health checks.",
       "period": "30d",
       "hero": false,
-      "asOf": "2026-12-24T12:04:29.200Z",
+      "asOf": "2026-12-24T13:57:54.397Z",
       "public": true
     },
     {
@@ -122,7 +135,7 @@
     {
       "id": "prazo",
       "status": "running",
-      "checkedAt": "2026-12-24T12:04:29.724Z",
+      "checkedAt": "2026-12-24T13:57:54.853Z",
       "uptime": {
         "pct": 100,
         "days": 30
@@ -131,7 +144,7 @@
     {
       "id": "pnct",
       "status": "running",
-      "checkedAt": "2026-12-24T12:04:29.915Z",
+      "checkedAt": "2026-12-24T13:57:55.051Z",
       "uptime": {
         "pct": 99.2,
         "days": 30
@@ -140,7 +153,7 @@
     {
       "id": "statsnap",
       "status": "running",
-      "checkedAt": "2026-12-24T12:04:29.983Z",
+      "checkedAt": "2026-12-24T13:57:55.088Z",
       "uptime": {
         "pct": 100,
         "days": 20
