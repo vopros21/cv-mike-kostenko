@@ -2,7 +2,8 @@
 // stats/collect.mjs; this script only does what depends on the visitor's clock:
 //   - turns the baked "Right now" timestamp into "updated X ago";
 //   - past 48 h: grey figures, "figures as of <date>", amber dot; a project card's figure turns
-//     grey once its own data-as-of is that old; and "Data stale since <date>" on a project page
+//     grey once its own data-as-of is that old, and one with data-dated-after-days also gets
+//     "last updated <date>" after that many days; and "Data stale since <date>" on a project page
 //     whose system's last check is that old.
 (function () {
   'use strict';
@@ -10,6 +11,8 @@
   var STALE_MS = 48 * 60 * 60 * 1000;
   var now = Date.now();
   var dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+  var fullDayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
   function time(iso) { var t = Date.parse(iso || ''); return isNaN(t) ? null : t; }
 
@@ -34,7 +37,12 @@
   // Card figures whose data is older than 48 h (static, dated figures have no data-as-of)
   document.querySelectorAll('.figure[data-as-of]').forEach(function (el) {
     var asOf = time(el.getAttribute('data-as-of'));
-    if (asOf !== null && now - asOf > STALE_MS) el.classList.add('is-stale');
+    if (asOf === null) return;
+    if (now - asOf > STALE_MS) el.classList.add('is-stale');
+    var days = Number(el.getAttribute('data-dated-after-days'));
+    if (days > 0 && now - asOf > days * 24 * 60 * 60 * 1000) {
+      el.appendChild(document.createTextNode(', last updated ' + fullDayFormat.format(asOf)));
+    }
   });
 
   var text = document.getElementById('now-text');

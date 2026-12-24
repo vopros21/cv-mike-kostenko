@@ -107,14 +107,15 @@ function lastFullLisbonDays(days, now = new Date()) {
 // Each gets a context { now: Date, checks: [...] } (checks includes this run's row) and returns
 // { value: number|null, asOf?: ISO string }. asOf defaults to "now" when value is set.
 
-async function prazoActiveUsers() {
-  // People Prazo is reminding, from the aggregate view public_stats in Prazo's database
-  // (migration V5 in singledev-eu/prazo; definition in its comment and in the README here):
-  // finished onboarding, at least one obligation, and not blocked/deactivated on Telegram.
-  const out = await psqlCvStats('SELECT people_reminded FROM public_stats');
-  if (!/^\d+$/.test(out)) throw new Error(`unexpected output from public_stats: "${out.slice(0, 40)}"`);
-  return { value: Number(out) };
-}
+/** Prazo's two public totals, from the aggregate view public_stats in its database (migration V8 in
+ * singledev-eu/prazo). The bot's own /stats reads the same view underneath, so the numbers can't disagree. */
+let prazoStats = null;
+const fromPrazo = key => async () => {
+  prazoStats ??= psqlCvStats(`SELECT people_total, active_30d, to_char(as_of AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM public_stats`);
+  const m = (await prazoStats).match(/^(\d+)\|(\d+)\|(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/);
+  if (!m) throw new Error('unexpected output from public_stats');
+  return { value: Number({ people: m[1], active30d: m[2] }[key]), asOf: m[3] };
+};
 
 // Cloudflare Web Analytics has data for pnct.singledev.eu from this day on (00:00 Europe/Lisbon).
 // A window that starts earlier would be incomplete, so it stays null.
@@ -293,10 +294,13 @@ const HEALTH = {
 // ---------- registry ----------
 
 const METRICS = [
-  { id: 'prazo_active_users', system: 'prazo', public: true, minPublic: 10, source: prazoActiveUsers,
-    sentence: 'Prazo is reminding {value} people about Portuguese deadlines.',
-    sentenceOne: 'Prazo is reminding {value} person about Portuguese deadlines.',
-    figure: 'Reminding {value} people' },
+  { id: 'prazo_people_total', system: 'prazo', public: true, hero: false, minPublic: 1, source: fromPrazo('people'), datedAfterDays: 7,
+    sentence: '{value} people have used Prazo.',
+    figure: '{value} people have used it',
+    figureOne: '{value} person has used it' },
+  { id: 'prazo_active_30d', system: 'prazo', public: true, minPublic: 10, source: fromPrazo('active30d'), datedAfterDays: 7,
+    sentence: 'Prazo was used by {value} people this month.',
+    figure: '{value} active this month' },
   { id: 'pnct_visitors_30d', system: 'pnct', public: true, minPublic: 100, period: '30d', source: pnctVisitors30d,
     sentence: 'The PNCT map had {value} visitors in the last 30 days.',
     sentenceOne: 'The PNCT map had {value} visitor in the last 30 days.',
@@ -338,6 +342,8 @@ const METRICS = [
 // index.html ({value}, {date} = asOf as "19 Dec 2026"). replaces (optional): no card element of its own; once
 // publishable it is shown in the named metric's element instead. static: the figure is a dated count, not a
 // live one: no teal, no stale styling.
+// figureOne (optional): the card's text when the value is 1. datedAfterDays (optional): once the figure is older than
+// this many days, live.js adds the date it was last updated.
 // period: the time window a sentence names ("in the last 30 days"). sentenceAfter (optional): the
 // sentence to use when a metric with the same period is rendered before it in the paragraph, so
 // the time phrase isn't repeated.
@@ -416,6 +422,8 @@ async function collect(history) {
       ...(m.sentenceAfter ? { sentenceAfter: m.sentenceAfter } : {}),
       ...(m.period ? { period: m.period } : {}),
       ...(m.figure ? { figure: m.figure } : {}),
+      ...(m.figureOne ? { figureOne: m.figureOne } : {}),
+      ...(m.datedAfterDays ? { datedAfterDays: m.datedAfterDays } : {}),
       ...(m.hero === false ? { hero: false } : {}),
       ...(m.static ? { static: true } : {}),
       ...(m.replaces ? { replaces: m.replaces } : {}),
@@ -498,6 +506,9 @@ const sentenceAfterOf = m => [m.sentenceAfter, registered(m.id).sentenceAfter]
 // Placement and figure text: from live.json, else from the registry (older live.json files).
 const inHero = m => (m.hero ?? registered(m.id).hero) !== false;
 const figureOf = m => [m.figure, registered(m.id).figure].find(t => typeof t === 'string' && t.includes('{value}')) ?? null;
+/** The card's text for this value: figureOne for 1, else figure. */
+const figureTextOf = m => (m.value === 1 && [m.figureOne, registered(m.id).figureOne].find(t => typeof t === 'string' && t.includes('{value}'))) || figureOf(m);
+const datedAfterDaysOf = m => m.datedAfterDays ?? registered(m.id).datedAfterDays ?? null;
 const isStatic = m => (m.static ?? registered(m.id).static) === true;
 const replacesOf = m => m.replaces ?? registered(m.id).replaces ?? null;
 
@@ -528,12 +539,13 @@ function figureHtml(id, data) {
   const shows = m => Boolean(m && figureOf(m) && publishable(m) && (!/\{month\}|\{date\}/.test(figureOf(m)) || validTime(m.asOf)));
   const all = data.metrics ?? [];
   const m = all.find(x => replacesOf(x) === id && shows(x)) ?? all.find(x => x.id === id);
-  const template = m ? figureOf(m) : null;
+  const template = m ? figureTextOf(m) : null;
   const ok = shows(m);
   if (!ok) return `<p class="figure" data-metric="${esc(id)}" hidden></p>`;
   if (isStatic(m)) return `<p class="figure is-static" data-metric="${esc(id)}">${fill(template, m, 'fig')}</p>`;
   const asOf = validTime(m.asOf) ? ` data-as-of="${esc(m.asOf)}"` : '';
-  return `<p class="figure" data-metric="${esc(id)}"${asOf}>${fill(template, m)}</p>`;
+  const dated = asOf && isNumber(datedAfterDaysOf(m)) ? ` data-dated-after-days="${datedAfterDaysOf(m)}"` : '';
+  return `<p class="figure" data-metric="${esc(id)}"${asOf}${dated}>${fill(template, m)}</p>`;
 }
 
 function liveBlock(data) {

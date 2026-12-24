@@ -192,11 +192,14 @@ a:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .card .stack { margin-top: auto; padding-top: 1rem; font-size: var(--fs-15); color: var(--muted); }
 .card .since { display: block; margin-top: 0.125rem; }
 
-/* One number per card: teal when live (baked by stats/collect.mjs), plain ink when static */
+/* One main number per card: teal when live (baked by stats/collect.mjs), plain ink when static.
+   A second one right after it (Prazo) is smaller. */
 .figure { margin-top: 0.625rem; font-size: var(--fs-15); color: var(--muted); }
 .figure[hidden] { display: none; }
 .figure .num { font-size: var(--fs-21); }
 .figure.is-stale .num { color: var(--muted); }
+.figure + .figure { margin-top: 0.125rem; }
+.figure + .figure .num { font-size: inherit; }
 .fig { font-weight: 600; font-size: var(--fs-21); color: var(--ink); }
 
 .feature { grid-column: 1 / -1; }
