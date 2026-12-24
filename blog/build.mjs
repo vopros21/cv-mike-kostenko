@@ -174,6 +174,7 @@ ${body}
             <p>© 2023–2026 Mike Kostenko. <a href="mailto:contact@singledev.eu">contact@singledev.eu</a>${rss ? ', <a href="feed.xml">RSS</a>' : ''}.</p>
         </div>
     </footer>
+    <script src="../scripts/analytics.js" defer></script>
 </body>
 
 </html>

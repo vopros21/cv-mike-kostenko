@@ -26,6 +26,17 @@ The build also regenerates the homepage's Writing section (latest three posts) a
 accepted; no analytics, no external requests, `noindex`. After editing its script, update the sha256 in its CSP
 (`node --test tests/o-opener.test.mjs` checks it). Details in `DECISIONS.md`.
 
+## Visit statistics
+
+The homepage, the project pages, the calendar pages and the blog pages load `docs/scripts/analytics.js`, which adds the Cloudflare Web Analytics beacon (no cookies) once per page load, only on `singledev.eu`. The blog template in `blog/build.mjs` has it, so new posts get it; copy the script tag to a new project page. Never add it to `docs/o/` (its address can hold private note names) or `pdf/cv.html`.
+
+To leave your own visits out, open https://singledev.eu/?analytics=off once in each browser; `?analytics=on` undoes it. Automated browsers are skipped, and every Playwright script here also blocks `cloudflareinsights.com` (`pdf/block-analytics.mjs`).
+
+```sh
+node --test tests/analytics.test.mjs                       # which pages have it, which never do
+(cd pdf && npm i) && node tests/analytics-browser.mjs      # in Chromium; reports are intercepted, nothing is sent
+```
+
 ## Live figures ("Right now", project cards, uptime on project pages)
 
 `stats/collect.mjs` writes `docs/data/live.json`, then bakes the figures into the HTML: in `docs/index.html`, the sentences between `<!-- live:start -->` and `<!-- live:end -->` and each project card's number (`<p class="figure" data-metric="…">`, an empty hidden paragraph when the metric isn't publishable); on the project pages of the checked systems (`SYSTEM_PAGES`: `prazo.html`, `pnct.html`, `stat-snapshot.html`), the uptime in `<span class="status" data-system="…">`. The homepage shows no uptime. A metric with `"hero": false` stays out of "Right now"; `figure` is its card text. A missing marker, figure or status span fails the run before any file is written. A metric is shown only if it is `"public": true`, has a numeric `value`, and the value reaches its optional `minPublic` threshold; `null` is never displayed. With nothing publishable, the static sentence with no numbers is written instead. The output depends only on the data, so re-running on the same JSON gives no diff.

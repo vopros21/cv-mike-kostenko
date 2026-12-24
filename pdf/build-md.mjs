@@ -6,10 +6,12 @@ import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { blockAnalytics } from './block-analytics.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage();
+await blockAnalytics(page);
 await page.goto(pathToFileURL(path.join(here, 'cv.html')).href);
 
 const md = await page.evaluate(() => {

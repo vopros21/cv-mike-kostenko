@@ -430,7 +430,19 @@ a:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
   .topbar nav ul { gap: 0.75rem; }
 }
 
+/* ---- Confirmation of ?analytics=off|on (scripts/analytics.js) ---- */
+.notice {
+  position: fixed; left: 50%; bottom: 1.5rem; z-index: 20;
+  transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 2rem);
+  padding: 0.6rem 1rem;
+  font-size: var(--fs-15);
+  color: var(--ink); background: var(--page);
+  border: 1px solid var(--muted); border-radius: 4px;
+}
+
 @media print {
+  .notice { display: none; }
   .topbar, .skip, .now-meta, .filters { display: none; }
   .card[hidden] { display: flex; }
   body { background: #fff; color: #000; }
