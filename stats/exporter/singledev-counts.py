@@ -18,7 +18,8 @@ written. Nothing is ever written to the databases.
 
 Definitions (see README, "Live figures"):
   archive_items_saved   items in tig.db saved by the owner (OWNER_ID in the video bot's config),
-                        not in the trash; other users' items are never counted
+                        not in the trash; other users' items are never counted, nor are items
+                        that arrived by themselves (only OWN_SOURCES count)
   meals_cooked          cook_events in family.db: meals marked as cooked in the family assistant
                         (an undone one is deleted, so it doesn't count)
 """
@@ -36,6 +37,11 @@ TIG_DB = Path(os.environ.get("TIG_DB", "/var/lib/video-bot/tig.db"))
 FAMILY_DB = Path(os.environ.get("FAMILY_DB", "/var/lib/family-bot/family.db"))
 VIDEO_BOT_CONFIG = Path(os.environ.get("VIDEO_BOT_CONFIG", "/etc/video-bot/config.env"))
 OUT = Path(os.environ.get("COUNTS_OUT", "/var/lib/singledev-counts/counts.json"))
+
+
+# items.source values that mean "I sent this to the bot". An allow-list, so an automatic source
+# (import_vault: nightly copies of pages linked from the notes) or a bulk import never counts.
+OWN_SOURCES = ("tg",)
 
 
 def log(text: str) -> None:
@@ -71,7 +77,10 @@ def owner_id() -> int:
 
 COUNTS = {
     "archive_items_saved": lambda: scalar(
-        TIG_DB, "SELECT COUNT(*) FROM items WHERE user_id = ? AND deleted_at IS NULL", (owner_id(),)),
+        TIG_DB,
+        "SELECT COUNT(*) FROM items WHERE user_id = ? AND deleted_at IS NULL"
+        f" AND source IN ({', '.join('?' * len(OWN_SOURCES))})",
+        (owner_id(), *OWN_SOURCES)),
     "meals_cooked": lambda: scalar(FAMILY_DB, "SELECT COUNT(*) FROM cook_events"),
 }
 

@@ -38,13 +38,16 @@
         </header>
         <div class="body">
             <h2>Overview</h2>
-            <p>Interactive map of Portugal that highlights the territories eligible under the PNCT programme (based on the official 2026-02-04 list), with links to matching Idealista property searches for each area. Selection depends on zoom: concelhos at country zoom, parishes when zoomed in, plus an "Only PNCT" focus mode. A protected-areas overlay (RNAP + Natura 2000) shows the % of each parish under protection. PT/EN language toggle (including basemap labels) and Auto/Light/Dark theme.</p>
+            <p>Interactive map of Portugal that highlights the territories eligible under the PNCT programme (legal definition: Portaria 208/2017; data source: the official IEFP list of 2026-02-04, with the 5 parishes where the two disagree marked on the map), with links to matching Idealista property searches for each area. Selection depends on zoom: concelhos at country zoom, parishes when zoomed in, plus an "Only PNCT" focus mode. A protected-areas overlay (RNAP + Natura 2000) shows the % of each parish under protection. PT/EN language toggle (including basemap labels) and Auto/Light/Dark theme.</p>
+
+            <h2>Projections to 2055</h2>
+            <p>Each parish has a year slider from 2025 to 2055. It shows the parish's mean temperature, daily high in the warmest month and rain under three levels of world emissions, from CHELSA climate data, with the range of five models. Population comes from Eurostat's projections and is shown for the parish's region, because no official projection per parish was found. Both name their sources, and a note above the numbers says they are not a forecast.</p>
 
             <h2>Tech stack</h2>
             <p>TypeScript, MapLibre GL, Vite; Python (GeoPandas, Shapely) data pipeline; Vitest, pytest and Playwright tests; hosted on Cloudflare Pages.</p>
 
             <h2>Architecture</h2>
-            <p>No backend: an offline data pipeline reprojects and simplifies the geodata into static files that the app loads directly. Mobile-polished (iPhone Safari safe areas, collapsible legend) with shape-aware camera limits. Covered by an e2e test suite and shipped as tagged releases (currently v0.6.0).</p>
+            <p>No backend: an offline data pipeline reprojects and simplifies the geodata into static files that the app loads directly. Mobile-polished (iPhone Safari safe areas, collapsible legend) with shape-aware camera limits. Covered by an e2e test suite and shipped in versioned releases with a public changelog.</p>
         </div>
     </main>
 

@@ -16,7 +16,7 @@ Developing and maintaining modules of a large-scale fintech platform across the 
 
 - Cut unit test suite runtime by 83% by introducing concurrent test execution (Java concurrency, JUnit).
 - Wrote the team's troubleshooting guide for unit test failures.
-- Extended the corporate-actions pipeline (dividends, splits) to persist data in the database via a new DAO layer, following the legacy codebase's patterns and Spring wiring.
+- Built the persistence layer (DAO, Spring) that stores corporate actions such as dividends and splits in the database.
 - Added unit tests for candle subscription-symbol logic (CandlePrice/CandleAlignment) edge cases.
 
 - Analyse, estimate and implement backlog tasks; review pull requests for code quality and performance; support releases.
@@ -27,7 +27,7 @@ Developing and maintaining modules of a large-scale fintech platform across the 
 - Migrated it from managed cloud hosting to a self-hosted company Linux VM with PostgreSQL; set up automated daily backups, off-site copies and a tested restore procedure.
 - Introduced spec-driven, AI-assisted development (Kiro): requirements, design and task breakdown, with characterization tests before refactoring core booking logic.
 
-### QA Engineer, Devexperts – Porto, Portugal | Aug 2018 – Dec 2022
+### QA Engineer, Devexperts – relocated to Porto in 2020 | Aug 2018 – Dec 2022
 
 Ensuring quality and reliability of a complex fintech platform through structured testing and cross-team collaboration.
 
@@ -39,7 +39,7 @@ Ensuring quality and reliability of a complex fintech platform through structure
 
 ### [Prazo](https://singledev.eu/projects/prazo.html) | Telegram bot | 2026 – Present | Java 21, Spring Boot, PostgreSQL, Flyway
 
-Reminds people in Portugal of official deadlines; each year's rules live in YAML, reminders queue in PostgreSQL with retry.
+Reminds people in Portugal of official deadlines, in English, Portuguese or Russian; each year's rules live in YAML, reminders queue in PostgreSQL with retry.
 
 ### [Router dashboard](https://singledev.eu/projects/router-dashboard.html) | Web app | 2026 – Present | Java 21, Spring Boot 3
 
@@ -51,7 +51,7 @@ Finds new ideas, connects them with old notes and nudges the stalled ones forwar
 
 ### [Stat snapshot](https://singledev.eu/projects/stat-snapshot.html) | Data archive | 2026 – Present | Python, PostgreSQL, systemd, Raspberry Pi
 
-Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.
+Daily archive of official statistics (Eurostat, INE, Banco de Portugal, EU Weekly Oil Bulletin) that flags silent revisions of past values.
 
 Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.
 
@@ -61,7 +61,7 @@ Three connected services: a kitchen stock tracker that reads receipts with plain
 
 ### [PNCT Territories Map](https://singledev.eu/projects/pnct.html) | Web app | 2026 – Present | TypeScript, MapLibre GL, Vite, Python, Playwright, Cloudflare Pages
 
-Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.
+Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area, and climate and population projections to 2055.
 
 ## Skills
 

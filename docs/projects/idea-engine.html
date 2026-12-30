@@ -48,7 +48,7 @@
             <p>Topics from many notes are mapped into themes, and two themes that look like duplicates are found by their centre, their names or the notes they share. The LLM only confirms a merge; it doesn't propose one. A merge it rejects is remembered and never asked again, and an old theme name stays as an alias, so links don't break.</p>
 
             <h2>Privacy filter</h2>
-            <p>Notes in folders I mark as private are indexed and searchable on the Pi, but their text never goes to the LLM. They get topics only from their own tags. Themes made only of such notes are never sent anywhere, and a caller that passes results on to another model can ask for answers without them. If a folder is added to the list later, a purge command deletes what the LLM had already produced for its notes.</p>
+            <p>Notes in folders I mark as private are indexed and searchable on the Pi, but their text never goes to the LLM. They get topics only from their own tags. Themes made only of such notes are never sent anywhere, and a caller that passes results on to another model can ask for answers without them. If a folder is added to the list later, a purge command deletes what the LLM had already produced for its notes. Passwords, tokens and card numbers the service recognises are redacted before any text goes to the LLM, and if that check fails, nothing is sent.</p>
 
             <h2>Cost control</h2>
             <p>A note goes to the LLM once per version of its text: an unchanged or merely renamed note costs nothing. Each run has a cap on calls, briefs are cached until their notes change, and every call is logged with its tokens and cost. Embeddings, search and selection run locally at no cost per use.</p>

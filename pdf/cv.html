@@ -7,6 +7,8 @@
   /* Single column so every text extractor reads it in order: header, Summary, Work Experience, Projects,
      Skills, Certifications, Education, Languages. (Two columns interleave in pdftotext.)
      No letter-spacing or text-transform on parsed text. */
+  /* Bundled, so the PDF looks the same on every machine (OFL, fonts/OFL.txt). */
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
   @page { size: A4; margin: 0; }
   :root {
     --text: #1d1d1f; --muted: #5a606c; --faint: #8a8f99;
@@ -35,7 +37,7 @@
   }
   h1 { font-size: 20pt; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 1.5mm; font-weight: 700; }
   .role { font-size: 11pt; font-weight: 600; margin: 0 0 1.8mm; color: var(--accent); }
-  .contacts { margin: 0; color: var(--muted); font-size: 7.7pt; }
+  .contacts { margin: 0; color: var(--muted); font-size: 7.1pt; }
   .contacts > * { white-space: nowrap; }
   .contacts .sep { color: var(--faint); white-space: normal; }
 
@@ -135,7 +137,7 @@
         <ul class="wins">
           <li>Cut unit test suite runtime by 83% by introducing concurrent test execution (Java concurrency, JUnit).</li>
           <li>Wrote the team's troubleshooting guide for unit test failures.</li>
-          <li>Extended the corporate-actions pipeline (dividends, splits) to persist data in the database via a new DAO layer, following the legacy codebase's patterns and Spring wiring.</li>
+          <li>Built the persistence layer (DAO, Spring) that stores corporate actions such as dividends and splits in the database.</li>
           <li>Added unit tests for candle subscription-symbol logic (CandlePrice/CandleAlignment) edge cases.</li>
         </ul>
         <ul class="duties">
@@ -151,7 +153,7 @@
         </div>
       </div>
       <div class="job">
-        <h3>QA Engineer<span class="at">, Devexperts – Porto, Portugal</span> <span class="when">| Aug 2018 – Dec 2022</span></h3>
+        <h3>QA Engineer<span class="at">, Devexperts – relocated to Porto in 2020</span> <span class="when">| Aug 2018 – Dec 2022</span></h3>
         <p class="lead">Ensuring quality and reliability of a complex fintech platform through structured testing and cross-team collaboration.</p>
         <ul class="wins">
           <li>Increased test coverage by 15% through automated tests (Python, Bash), significantly reducing manual effort.</li>
@@ -167,7 +169,7 @@
       <div class="projects-box">
       <div class="project">
         <h3><a href="https://singledev.eu/projects/prazo.html">Prazo</a> <span class="meta">|<span class="md-only"> Telegram bot | 2026 – Present |</span></span><span class="desc pdf-only"> Telegram bot for official deadlines in Portugal |</span> <span class="tech">Java 21, Spring Boot, PostgreSQL, Flyway</span></h3>
-        <p class="md-only">Reminds people in Portugal of official deadlines; each year's rules live in YAML, reminders queue in PostgreSQL with retry.</p>
+        <p class="md-only">Reminds people in Portugal of official deadlines, in English, Portuguese or Russian; each year's rules live in YAML, reminders queue in PostgreSQL with retry.</p>
       </div>
       <div class="project">
         <h3><a href="https://singledev.eu/projects/router-dashboard.html">Router dashboard</a> <span class="meta">|<span class="md-only"> Web app | 2026 – Present |</span></span><span class="desc pdf-only"> read-only, encrypted router protocol, lockout circuit breaker |</span> <span class="tech">Java 21, Spring Boot 3</span></h3>
@@ -179,7 +181,7 @@
       </div>
       <div class="project">
         <h3><a href="https://singledev.eu/projects/stat-snapshot.html">Stat snapshot</a> <span class="meta">|<span class="md-only"> Data archive | 2026 – Present |</span></span><span class="desc pdf-only"> flags silent revisions of official statistics |</span> <span class="tech">Python, PostgreSQL, systemd, Raspberry Pi</span></h3>
-        <p class="md-only">Daily archive of official statistics (Eurostat, INE, Banco de Portugal) that flags silent revisions of past values.</p>
+        <p class="md-only">Daily archive of official statistics (Eurostat, INE, Banco de Portugal, EU Weekly Oil Bulletin) that flags silent revisions of past values.</p>
         <p class="md-only">Each night's digest of every check is timestamped in Bitcoin with OpenTimestamps; an encrypted copy goes to Cloudflare R2.</p>
       </div>
       <div class="project md-only">
@@ -188,7 +190,7 @@
       </div>
       <div class="project md-only">
         <h3><a href="https://singledev.eu/projects/pnct.html">PNCT Territories Map</a> <span class="meta">| Web app | 2026 – Present |</span> <span class="tech">TypeScript, MapLibre GL, Vite, Python, Playwright, Cloudflare Pages</span></h3>
-        <p>Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area.</p>
+        <p>Interactive map of Portugal's PNCT-eligible territories, with Idealista property-search links for each area, and climate and population projections to 2055.</p>
       </div>
       </div>
     </section>
