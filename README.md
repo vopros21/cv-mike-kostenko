@@ -26,6 +26,17 @@ The build also regenerates the homepage's Writing section (latest three posts) a
 accepted; no analytics, no external requests, `noindex`. After editing its script, update the sha256 in its CSP
 (`node --test tests/o-opener.test.mjs` checks it). Details in `DECISIONS.md`.
 
+## PDF CV
+
+`pdf/cv.html` is the source of `docs/cv.pdf` and `docs/cv.md`: `cd pdf && npm i && npm run build`. Then check that the PDF is one page and that parsers read it in the order of the HTML (many recruiting systems read only this text):
+
+```sh
+pip install pypdf && sudo apt install poppler-utils     # a missing parser is reported as skipped
+python3 -m unittest discover -s tests
+```
+
+Don't use `position` on elements with text: Chrome writes them to the PDF last, so their text moves to the end.
+
 ## Visit statistics
 
 The homepage, the project pages, the calendar pages and the blog pages load `docs/scripts/analytics.js`, which adds the Cloudflare Web Analytics beacon (no cookies) once per page load, only on `singledev.eu`. The blog template in `blog/build.mjs` has it, so new posts get it; copy the script tag to a new project page. Never add it to `docs/o/` (its address can hold private note names) or `pdf/cv.html`.
